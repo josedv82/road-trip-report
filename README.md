@@ -8,16 +8,19 @@ Live here: https://josedv82.github.io/road-trip-report/
 
 Links are shareable. `?team=BOS&from=2027-01-05&days=21` opens that
 exact report, so you can send someone the stretch you're talking
-about instead of describing it. There's also a league view that ranks
-the stretch against the other 29 teams, which is usually where the
-argument starts, and a before-and-after table so a hard stretch can
-be read against the windows either side of it.
+about instead of describing it. The league context loads with the
+report: every team's stretch plotted on the same scale, so you can
+see where this one sits instead of arguing from a single number.
+Before-and-after bars do the same for the windows either side.
 
-You can also pick a player. Anyone who has appeared for the team
-this season is in the list. You get games played against team games,
-minutes, rest between appearances, and travel between venues where
-he actually played, marked game by game in the table. Add
-`&player=<id>` to the link and it opens on him.
+Every player who has appeared for the team this season is in the
+table: games, minutes, back-to-backs played, minimum rest, and
+travel between venues where he actually played. Sort it however you
+like, tick up to four players and they get compared side by side.
+Add `&players=<id>,<id>` to the link and it opens on that comparison.
+
+The detailed game-by-game table and the method notes are folded away
+at the bottom. The print button gives you a clean A4 version.
 
 ## How it works
 

@@ -7,180 +7,303 @@
 <!-- Icons: Lucide (house, plane, moon), ISC licence,
      Copyright (c) Lucide Icons and Contributors. Path data embedded
      inline below; no external requests. https://lucide.dev -->
-<meta name="description" content="Fourteen days of schedule, travel and rest for one NBA team.">
+<meta name="description" content="Schedule, travel, rest and player load for one NBA team over a chosen window, set against the league.">
 <style>
   :root{
-    --paper:#fbfaf7; --ink:#1a1a18; --muted:#6f6d66; --faint:#a8a59c;
-    --rule:#d8d5cc; --rule-dark:#1a1a18; --accent:#a63d1f;
+    --paper:#f6f3ec; --card:#fffdf7; --ink:#191914; --muted:#6d6a5f;
+    --faint:#a9a598; --rule:#e0dbcd; --accent:#a63d1f; --accent-soft:#f3e2d9;
+    --teal:#1f6f5b; --teal-soft:#dcebe4; --amber:#9a6a12; --amber-soft:#f4e8cd;
+    --slate:#43536b; --shadow:0 1px 2px rgba(25,25,20,.05),0 8px 28px rgba(25,25,20,.06);
+    --radius:16px;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--paper);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
-    font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
-  .wrap{max-width:980px;margin:0 auto;padding:40px 28px 72px}
-  @media(max-width:640px){.wrap{padding:24px 18px 56px}}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(1100px 480px at 85% -120px,#efe6d4 0,rgba(239,230,212,0) 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1060px;margin:0 auto;padding:36px 28px 80px}
+  @media(max-width:640px){.wrap{padding:22px 16px 56px}}
 
-  /* Masthead */
-  .masthead{border-top:3px solid var(--rule-dark);padding-top:14px;
-    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-  .masthead .doc{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  .masthead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .masthead .doc{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+  .masthead .doc::before{content:"";display:inline-block;width:26px;height:3px;background:var(--accent);vertical-align:middle;margin-right:10px}
   .masthead .src{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
   h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;
-     font-size:clamp(34px,6vw,54px);line-height:1.05;margin:26px 0 0;letter-spacing:-.01em}
+     font-size:clamp(38px,6.4vw,62px);line-height:1.02;margin:30px 0 0;letter-spacing:-.015em}
   h1 .tri{color:var(--accent)}
-  .window-line{margin:12px 0 0;font-size:15px;color:var(--muted)}
-  .window-line strong{color:var(--ink);font-weight:600}
+  .window-line{margin:14px 0 0;font-size:16px;color:var(--muted)}
+  .window-line strong{color:var(--ink);font-weight:650}
+  .verdict{margin:18px 0 0;max-width:72ch;font-size:17px;line-height:1.55;color:#33322b}
+  .verdict strong{font-weight:700}
+  .verdict .hard{color:var(--accent);font-weight:700}
+  .verdict .easy{color:var(--teal);font-weight:700}
 
-  /* Controls: quiet, document-like */
-  .controls{display:flex;gap:22px;flex-wrap:wrap;align-items:end;
-    margin:28px 0 0;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-  .controls label{display:flex;flex-direction:column;gap:3px;
-    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .controls{display:flex;gap:18px;flex-wrap:wrap;align-items:end;
+    margin:28px 0 0;padding:16px 18px;background:var(--card);
+    border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .controls label{display:flex;flex-direction:column;gap:4px;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .controls select,.controls input{font:inherit;font-size:14px;color:var(--ink);
-    background:transparent;border:none;border-bottom:1px solid var(--faint);
-    border-radius:0;padding:2px 0}
-  .controls select:focus,.controls input:focus{outline:none;border-bottom-color:var(--accent)}
-  .controls button{font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
-    background:none;border:none;border-bottom:2px solid var(--ink);padding:2px 0;cursor:pointer;color:var(--ink)}
-  .controls button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+    background:#fff;border:1px solid var(--rule);border-radius:9px;padding:7px 9px}
+  .controls select:focus,.controls input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .controls button{font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+    background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:9px;
+    padding:8px 16px;cursor:pointer}
+  .controls button:hover{background:var(--accent);border-color:var(--accent)}
+  .controls button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+  .controls button.ghost:hover{color:var(--accent);border-color:var(--accent)}
   .controls .spacer{flex:1}
 
-  .notice{margin:22px 0 0;padding:12px 0 12px 16px;border-left:2px solid var(--accent);
-    font-size:14px;color:var(--ink)}
-  .notice strong{font-weight:600}
+  .notice{margin:20px 0 0;padding:13px 16px;border:1px solid var(--rule);
+    border-left:3px solid var(--accent);border-radius:10px;background:var(--card);font-size:14px}
   .notice ul{margin:6px 0 0;padding-left:18px}
   .notice.error{border-left-color:var(--ink);white-space:pre-wrap}
 
-  /* Summary strip */
-  .summary{display:grid;grid-template-columns:repeat(6,1fr);margin:36px 0 0;
-    border-top:1px solid var(--rule-dark);border-bottom:1px solid var(--rule)}
-  .stat{padding:16px 14px 18px 0}
-  .stat + .stat{border-left:1px solid var(--rule);padding-left:14px}
-  .stat .n{font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.1;white-space:nowrap}
-  .stat .n small{font-size:14px;color:var(--muted)}
-  .stat .l{margin-top:5px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .stat .d{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.4}
-  @media(max-width:820px){.summary{grid-template-columns:repeat(3,1fr)}
-    .stat:nth-child(4){border-left:none;padding-left:0}
-    .stat:nth-child(n+4){border-top:1px solid var(--rule)}}
-  @media(max-width:460px){.summary{grid-template-columns:repeat(2,1fr)}
-    .stat:nth-child(odd){border-left:none;padding-left:0}
-    .stat:nth-child(n+3){border-top:1px solid var(--rule)}}
+  #loader{margin:20px 0 0;padding:14px 18px;background:var(--card);
+    border:1px solid var(--rule);border-radius:var(--radius)}
+  #loader .loader-line{display:flex;justify-content:space-between;gap:16px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+  #loader .loader-elapsed{color:var(--muted)}
+  #loader .loader-note{margin:6px 0 0;color:var(--muted);font-size:14px}
+  #loader .loader-track{height:4px;background:var(--rule);border-radius:99px;margin-top:10px;overflow:hidden}
+  #loader .loader-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--accent));width:4%;transition:width .3s linear}
 
-  section{margin-top:44px}
-  h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;
-     margin:0;padding-bottom:8px;border-bottom:1px solid var(--rule-dark)}
-  .section-note{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:68ch}
+  .summary{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 0}
+  .stat{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);
+    padding:16px 16px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--rule)}
+  .stat.warn::before{background:var(--accent)}
+  .stat.good::before{background:var(--teal)}
+  .stat .n{font-family:Georgia,"Times New Roman",serif;font-size:31px;line-height:1.05;white-space:nowrap}
+  .stat .n small{font-size:14px;color:var(--muted)}
+  .stat .l{margin-top:6px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .stat .d{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.4}
+  @media(max-width:900px){.summary{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:520px){.summary{grid-template-columns:repeat(2,1fr)}}
+
+  section{margin-top:42px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:27px;
+     margin:0;letter-spacing:-.01em}
+  .sec-kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 4px}
+  .section-note{font-size:13.5px;color:var(--muted);margin:8px 0 0;max-width:74ch}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-top:16px}
+  @media(max-width:640px){.card{padding:16px}}
+
+  /* Load strip: one tile per game */
+  .load-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:16px}
+  .game-tile{background:var(--card);border:1px solid var(--rule);border-radius:14px;
+    padding:13px 13px 11px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px}
+  .game-tile.b2b{border-color:#e3bda9;background:linear-gradient(180deg,#fdf3ec,var(--card))}
+  .game-tile .gt-date{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .game-tile .gt-opp{font-size:17px;font-weight:750;line-height:1.15}
+  .game-tile .gt-opp .ic{margin-right:5px}
+  .game-tile .gt-city{font-size:12px;color:var(--muted);margin-top:-4px}
+  .travel-bar{height:7px;background:#eee9db;border-radius:99px;overflow:hidden}
+  .travel-bar i{display:block;height:100%;background:var(--slate);border-radius:99px}
+  .travel-bar.long i{background:var(--accent)}
+  .gt-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .gt-row b{color:var(--ink);font-weight:700}
+  .rest-pair{display:grid;grid-template-columns:34px 1fr 18px;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .rest-track{height:5px;background:#eee9db;border-radius:99px;overflow:hidden}
+  .rest-track i{display:block;height:100%;background:var(--teal)}
+  .rest-track.opp i{background:var(--faint)}
+  .rest-track.zero i{background:var(--accent);width:100%!important}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+  .chip{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;
+    background:var(--accent-soft);color:var(--accent)}
+  .chip.soft{background:#f0ecdf;color:var(--muted)}
+  .chip.good{background:var(--teal-soft);color:var(--teal)}
+  .chip.amber{background:var(--amber-soft);color:var(--amber)}
+  .ic{width:16px;height:16px;vertical-align:-3px;flex:none}
+  .ic-home{color:var(--ink)} .ic-away{color:var(--muted)}
+  .ic-rest{color:var(--muted)} .ic-b2b{color:var(--accent)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+
+  /* Context: league distributions + before/after */
+  .context-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:16px}
+  @media(max-width:860px){.context-grid{grid-template-columns:1fr}}
+  .context-grid .card{margin-top:0}
+  .card h3{margin:0 0 4px;font-size:15px;font-weight:750}
+  .card .sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+  .dist{padding:11px 0;border-top:1px solid var(--rule)}
+  .dist:first-of-type{border-top:none;padding-top:2px}
+  .dist-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .dist-head .name{font-weight:700;font-size:14px}
+  .rank-badge{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:99px;
+    background:#f0ecdf;color:var(--muted);white-space:nowrap}
+  .rank-badge.hard{background:var(--accent-soft);color:var(--accent)}
+  .rank-badge.easy{background:var(--teal-soft);color:var(--teal)}
+  .dist-track{position:relative;height:26px;margin:7px 2px 2px}
+  .dist-track::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:var(--rule);border-radius:99px}
+  .dist-dot{position:absolute;top:8px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+    background:#c9c3b2;border:1.5px solid var(--card)}
+  .dist-dot.me{width:15px;height:15px;margin-left:-7.5px;top:5px;background:var(--accent);
+    border:2px solid #fff;box-shadow:0 1px 5px rgba(166,61,31,.45);z-index:2}
+  .dist-median{position:absolute;top:3px;width:2px;height:20px;margin-left:-1px;background:var(--ink);opacity:.55}
+  .dist-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
+  .dist-detail{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .dist-detail b{color:var(--ink)}
+  .ba-row{display:grid;grid-template-columns:96px 1fr 74px;gap:12px;align-items:center;
+    padding:9px 0;border-top:1px solid var(--rule);font-size:13px}
+  .ba-row:first-of-type{border-top:none}
+  .ba-row .when{color:var(--muted);font-weight:650}
+  .ba-row.current .when{color:var(--accent)}
+  .ba-track{height:12px;background:#eee9db;border-radius:99px;overflow:hidden}
+  .ba-track i{display:block;height:100%;background:#c9c3b2;border-radius:99px}
+  .ba-row.current .ba-track i{background:var(--accent)}
+  .ba-val{text-align:right;font-weight:750}
+  .ba-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-2px 0 6px 108px}
+  @media(max-width:560px){.ba-row{grid-template-columns:78px 1fr 64px}.ba-meta{margin-left:90px}}
 
   /* Route */
-  .route-wrap{margin-top:8px}
   svg{width:100%;height:auto;display:block}
   .map-land{fill:#efede3;stroke:#c4c0b0;stroke-width:1}
   .map-state{fill:none;stroke:#ddd9ca;stroke-width:.7}
   .map-grat{stroke:#e7e4da;stroke-width:1}
   .route-line{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linejoin:round}
-  .leg-label{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
-  .stop-city,.stop-sub,.stop-num{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
-  .ic{width:16px;height:16px;vertical-align:-3px;flex:none}
-  .ic-home{color:var(--ink)} .ic-away{color:var(--muted)}
-  .ic-rest{color:var(--muted)} .ic-b2b{color:var(--accent)}
-  .icon-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;
-    font-size:12px;color:var(--muted)}
-  .icon-legend span{display:inline-flex;align-items:center;gap:6px}
-  .fixture .ic{margin-right:6px}
-  .rest-cell .ic{margin-right:5px}
-  .rest-zero{color:var(--accent);font-weight:700}
-  .day .mark .ic{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
-  .stop-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+  .route-line-east{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
+  .route-line-west{fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.55;stroke-linejoin:round}
+  .leg-label{paint-order:stroke;stroke:var(--card);stroke-width:3px;font-size:11px;fill:var(--muted)}
+  .stop-city,.stop-sub,.stop-num{paint-order:stroke;stroke:var(--card);stroke-width:3px}
+  .stop-dot{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
   .stop-dot.home{fill:var(--ink)}
   .stop-num{font-size:10px;font-weight:700;fill:var(--accent)}
   .stop-city{font-size:13px;font-weight:600;fill:var(--ink)}
   .stop-sub{font-size:11px;fill:var(--muted)}
-  .leg-label{font-size:11px;fill:var(--muted)}
-  .route-legend{font-size:12px;color:var(--muted);margin-top:4px}
+  .route-legend{font-size:12px;color:var(--muted);margin-top:10px}
   .route-legend b{color:var(--ink);font-weight:600}
 
   /* Pinch points */
-  .pinch{list-style:none;margin:0;padding:0}
-  .pinch li{display:grid;grid-template-columns:104px 1fr;gap:18px;
-    padding:12px 0;border-bottom:1px solid var(--rule)}
-  .pinch .when{font-size:13px;color:var(--muted);white-space:nowrap;padding-top:1px}
-  .pinch .what{font-size:15px}
-  .pinch .what b{font-weight:600}
-  .pinch .what span{color:var(--muted)}
-  @media(max-width:540px){.pinch li{grid-template-columns:1fr;gap:2px}}
-  .none{padding:12px 0;border-bottom:1px solid var(--rule);color:var(--muted)}
+  .pinch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:16px}
+  .pinch-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);
+    border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .pinch-card .when{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pinch-card .what{font-weight:750;font-size:15.5px;margin:3px 0 2px}
+  .pinch-card .detail{font-size:13px;color:var(--muted)}
+  .none{padding:16px;border:1px dashed var(--rule);border-radius:12px;color:var(--muted);margin-top:16px;background:var(--card)}
 
-  /* Timeline ruler */
-  .timeline{display:grid;margin-top:18px;border-top:1px solid var(--rule-dark)}
-  .day{padding:8px 2px 0;border-left:1px solid var(--rule);min-height:58px;position:relative}
-  .day:first-child{border-left:none}
-  .day .dow{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  .day .dom{font-size:13px;color:var(--muted)}
-  .day .mark{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em}
-  .day.game .dom{color:var(--ink);font-weight:600}
-  .day.game .mark{color:var(--accent)}
-  .day.game::before{content:"";position:absolute;top:-1px;left:0;right:0;height:3px;background:var(--accent)}
-  @media(max-width:640px){.day .mark{font-size:9px}.day{min-height:50px}}
-
-  /* Table */
-  .table-scroll{overflow-x:auto;margin-top:6px}
-  table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
-  th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
-     font-weight:600;text-align:left;padding:10px 12px 8px 0;border-bottom:1px solid var(--rule-dark);white-space:nowrap}
-  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;white-space:nowrap}
-  td.num,th.num{text-align:right;padding-right:18px}
-  .fixture b{font-weight:600}
-  .fixture .where{display:block;font-size:12px;color:var(--muted)}
-  .neg{color:var(--accent);font-weight:600}
-  .flags{font-size:12px;color:var(--muted);white-space:normal;min-width:110px}
-  .flags .f{color:var(--accent);font-weight:600}
+  /* Players */
+  .compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
+  .compare-card{background:linear-gradient(180deg,#fdf8ee,var(--card));border:1px solid #e6d9bd;
+    border-radius:14px;padding:15px 16px;box-shadow:var(--shadow)}
+  .compare-card .pname{font-family:Georgia,serif;font-size:20px;line-height:1.15}
+  .compare-card .psub{font-size:12px;color:var(--muted);margin:2px 0 10px}
+  .cmp-row{display:grid;grid-template-columns:74px 1fr 52px;gap:8px;align-items:center;font-size:12px;color:var(--muted);padding:3px 0}
+  .cmp-track{height:6px;background:#eee9db;border-radius:99px;overflow:hidden}
+  .cmp-track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .cmp-row b{color:var(--ink);text-align:right}
+  .players-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .players-tools input{font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:9px;padding:7px 10px;background:#fff}
+  .players-tools .hint{font-size:12.5px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+     font-weight:700;text-align:left;padding:10px 10px 8px 0;border-bottom:2px solid var(--ink);white-space:nowrap}
+  th button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;letter-spacing:inherit;text-transform:inherit;font-weight:inherit}
+  th button:hover{color:var(--accent)}
+  td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+  td.num,th.num{text-align:right}
+  tr.picked td{background:#fdf6e9}
+  .pname-cell{font-weight:700}
+  .pname-cell small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+  .cell-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .cell-bar .track{width:64px;height:6px;background:#eee9db;border-radius:99px;overflow:hidden;flex:none}
+  .cell-bar .track i{display:block;height:100%;background:var(--slate);border-radius:99px}
+  .cell-bar .track.hot i{background:var(--accent)}
   .unknown{color:var(--faint)}
+  .neg{color:var(--accent);font-weight:700}
+  .pos{color:var(--teal);font-weight:700}
+  input[type=checkbox].pick{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+  .injury-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;
+    letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:var(--amber-soft);
+    color:var(--amber);margin-left:8px;vertical-align:2px;white-space:nowrap}
+  .injury-badge.il{background:var(--accent-soft);color:var(--accent)}
+  .injury-toggle{font:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;background:none;border:none;border-bottom:1.5px solid var(--amber);
+    color:var(--amber);padding:1px 0;cursor:pointer;margin-left:8px}
+  tr.injury-detail td{background:#fdf8ee;padding:12px 16px}
+  .injury-list{list-style:none;margin:0;padding:0}
+  .injury-list li{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:7px 0;
+    border-top:1px solid var(--rule);font-size:13.5px}
+  .injury-list li:first-child{border-top:none}
+  .injury-list .idate{color:var(--muted);font-weight:650;white-space:nowrap}
+  .injury-list .idesc b{font-weight:750}
+  .injury-source{font-size:12px;color:var(--muted);margin:8px 0 0}
+  @media(max-width:560px){.injury-list li{grid-template-columns:1fr;gap:1px}}
+  @media(max-width:760px){
+    table.players th:nth-child(5),table.players td:nth-child(5),
+    table.players th:nth-child(7),table.players td:nth-child(7){display:none}
+    .cell-bar .track{width:36px}
+    table{font-size:13px}
+  }
+  @media(max-width:480px){
+    table.players th:nth-child(6),table.players td:nth-child(6){display:none}
+  }
 
-  footer{margin-top:56px;border-top:3px solid var(--rule-dark);padding-top:16px;
-    font-size:13px;color:var(--muted)}
-  footer h2{border-bottom:none;padding-bottom:0;color:var(--ink)}
-  footer ul{margin:10px 0 0;padding-left:18px;max-width:76ch}
+  /* Collapsible detail */
+  details.fold{margin-top:42px;background:var(--card);border:1px solid var(--rule);
+    border-radius:var(--radius);box-shadow:var(--shadow)}
+  details.fold>summary{cursor:pointer;list-style:none;padding:18px 20px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary .t{font-family:Georgia,serif;font-size:22px}
+  details.fold>summary .hint{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;white-space:nowrap}
+  details.fold>summary::after{content:"+";font-size:20px;color:var(--accent);font-weight:700}
+  details.fold[open]>summary::after{content:"–"}
+  .fold-body{padding:0 20px 20px}
+  .fixture b{font-weight:700}
+  .fixture .where{display:block;font-size:12px;color:var(--muted)}
+  .flags{font-size:12px;color:var(--muted)}
+  .sleep-late{color:var(--accent);font-weight:700}
+  .rest-zero{color:var(--accent);font-weight:800}
+  @media(max-width:760px){
+    table.games thead{display:none}
+    table.games tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;
+      padding:12px 0;border-bottom:1px solid var(--rule)}
+    table.games td{border:none;padding:2px 0;text-align:left!important}
+    table.games td::before{content:attr(data-label);display:block;font-size:9.5px;
+      letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:700}
+    table.games td.fixture{grid-column:1/-1}
+    table.games td.fixture::before{display:none}
+  }
+  footer{margin-top:48px;font-size:13px;color:var(--muted)}
+  footer details.fold{margin-top:0}
+  footer ul{margin:0;padding-left:18px;max-width:78ch}
   footer li{margin:4px 0}
-  footer p{margin:12px 0 0;max-width:76ch}
-  footer .colophon{margin-top:20px;font-size:12px}
+  footer p{max-width:78ch}
 
-  .league{margin-top:14px;font-size:14px}
-  .adjacent td:first-child{font-weight:600}
-  .adjacent tr.current td{background:rgba(0,0,0,.035)}
-  .player-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:6px}
-  @media(max-width:760px){.player-strip{grid-template-columns:repeat(2,1fr)}}
-  .dnp{color:var(--muted)}
-  #loader{margin:18px 0 4px}
-  #loader .loader-line{display:flex;justify-content:space-between;gap:16px;
-    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-    font-weight:600}
-  #loader .loader-stage{color:var(--ink)}
-  #loader .loader-elapsed{color:var(--muted);font-variant-numeric:tabular-nums}
-  #loader .loader-note{margin:6px 0 0;color:var(--muted);font-size:14px}
-  #loader .loader-track{height:2px;background:var(--rule);margin-top:8px}
-  #loader .loader-fill{height:2px;background:var(--accent);width:4%;
-    transition:width .3s linear}
-  .league p{margin:0 0 8px;color:var(--muted);max-width:76ch}
-  .league table{min-width:0}
-  .league td:first-child{font-weight:600}
-  .cum-wrap{margin-top:10px}
-  .cum-line{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
-  .cum-dot{fill:var(--accent)}
-  .cum-axis{stroke:var(--rule);stroke-width:1}
-  .cum-label{font-size:11px;fill:var(--muted)}
-  .sleep-late{color:var(--accent);font-weight:600}
-  .route-line-east{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
-  .route-line-west{fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.55;stroke-linejoin:round}
   @media print{
-    @page{margin:12mm}
-    body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}
-    .controls,.no-print{display:none!important}
-    section{break-inside:avoid;margin-top:26px}
-    h1{font-size:32px}.summary{margin-top:20px}
-    .stat .n{font-size:22px}table{min-width:0;font-size:11px}
+    @page{size:A4;margin:11mm 10mm}
+    body{background:#fff;font-size:11px}
+    .wrap{max-width:none;padding:0}
+    .controls,.no-print,.players-tools input{display:none!important}
+    h1{font-size:34px;margin-top:14px}
+    .verdict{font-size:12.5px;margin-top:10px}
+    .summary{gap:7px;margin-top:16px}
+    .stat{padding:10px 11px;box-shadow:none}
+    .stat .n{font-size:21px}
+    section{margin-top:22px;break-inside:avoid-page}
+    h2{font-size:19px}
+    .card,.game-tile,.pinch-card,.compare-card{box-shadow:none}
+    .load-strip{grid-template-columns:repeat(4,1fr)}
+    .context-grid{grid-template-columns:1.25fr 1fr}
+    details.fold{box-shadow:none;margin-top:22px;break-inside:auto}
+    details.fold>summary{padding:10px 14px}
+    details.fold>summary::after{display:none}
+    details.fold .fold-body{display:block!important;padding:0 14px 12px}
+    table{font-size:10px}
+    td{padding:5px 7px 5px 0}
+    th{padding:6px 7px 5px 0}
+    tr{break-inside:avoid}
+    input[type=checkbox].pick,.injury-toggle{display:none!important}
+    tr.injury-detail{display:table-row!important}
     a{color:inherit;text-decoration:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>
@@ -193,8 +316,9 @@
 
   <h1 id="headline">Schedule, travel and rest</h1>
   <p class="window-line" id="report-title"></p>
+  <p class="verdict" id="verdict" hidden></p>
 
-  <div class="controls">
+  <div class="controls no-print">
     <label>Team <select id="team"></select></label>
     <label>From <input type="date" id="from"></label>
     <label>Window
@@ -203,11 +327,6 @@
         <option value="14" selected>14 days</option>
         <option value="21">21 days</option>
         <option value="31">31 days</option>
-      </select>
-    </label>
-    <label>Player
-      <select id="player" disabled>
-        <option value="">Team only</option>
       </select>
     </label>
     <label>Source
@@ -220,13 +339,13 @@
     </label>
     <input type="file" id="file" accept=".json,.csv" hidden>
     <input type="text" id="data-url" placeholder="https://…/road-trip.json" size="26" hidden>
-    <button type="button" id="load">Load</button>
     <span class="spacer"></span>
-    <button type="button" onclick="window.print()">Print</button>
+    <button type="button" id="load">Load</button>
+    <button type="button" class="ghost" onclick="window.print()">Print / PDF</button>
   </div>
 
   <div id="loader" hidden role="status" aria-live="polite">
-    <div class="loader-line"><span class="loader-stage" id="loader-stage">Loading</span>
+    <div class="loader-line"><span id="loader-stage">Loading</span>
     <span class="loader-elapsed" id="loader-elapsed">0s</span></div>
     <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
     <p class="loader-note" id="loader-note"></p>
@@ -237,7 +356,7 @@
   <div id="report" hidden>
     <div class="summary" aria-label="Window summary">
       <div class="stat"><div class="n" id="kpi-games">–</div><div class="l">Games</div><div class="d" id="kpi-games-note"></div></div>
-      <div class="stat"><div class="n" id="kpi-travel">–</div><div class="l">Travel</div><div class="d" id="kpi-travel-note">Venue to venue, inbound legs</div></div>
+      <div class="stat"><div class="n" id="kpi-travel">–</div><div class="l">Travel</div><div class="d" id="kpi-travel-note">Venue to venue</div></div>
       <div class="stat"><div class="n" id="kpi-tz">–</div><div class="l">Net time-zone shift</div><div class="d" id="kpi-tz-note">Signed hours at tip-off</div></div>
       <div class="stat"><div class="n" id="kpi-b2b">–</div><div class="l">Back-to-backs</div><div class="d">Games on consecutive days</div></div>
       <div class="stat"><div class="n" id="kpi-rest">–</div><div class="l">Worst rest disadvantage</div><div class="d">Days vs opponent, one game</div></div>
@@ -245,82 +364,88 @@
     </div>
 
     <section>
-      <h2>Before and after</h2>
-      <div class="league adjacent" id="adjacent">
-        <p>The same-length windows either side of this one, so a hard
-        stretch can be read against what came before and what follows.</p>
-        <div id="adjacent-body"><p>Loading adjacent windows…</p></div>
-      </div>
-    </section>
-
-    <section id="player-section" hidden>
-      <h2 id="player-heading">Player</h2>
-      <div id="player-body"></div>
+      <p class="sec-kicker">The stretch</p>
+      <div class="sec-head"><h2>Load, game by game</h2></div>
+      <p class="section-note">Each tile is a game. The bar is the travel into it; the paired bars compare rest days, us against the opponent. Sleep is the earliest realistic time after the game and any onward flight — an estimate, not a plan.</p>
+      <div class="load-strip" id="load-strip"></div>
+      <p class="legend" id="icon-legend"></p>
     </section>
 
     <section>
-      <h2>League context</h2>
-      <div class="league" id="league">
-        <p>How this stretch compares with the other 29 teams over the
-        same window. Loaded on demand: one summary call per team.</p>
-        <button type="button" id="league-load" class="no-print"
-          style="font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:none;border:none;border-bottom:2px solid var(--ink);padding:2px 0;cursor:pointer">Load league context</button>
-        <div id="league-body"></div>
+      <p class="sec-kicker">Context</p>
+      <div class="sec-head"><h2>How hard is this stretch?</h2></div>
+      <div class="context-grid">
+        <div class="card">
+          <h3>Against the league</h3>
+          <p class="sub" id="league-sub">Same window, all 30 teams. Each dot is a team; the line is the league median; the red dot is this team. Rank 1 is hardest.</p>
+          <div id="league-body"><p class="sub">Loading league context…</p></div>
+        </div>
+        <div class="card">
+          <h3>Before and after</h3>
+          <p class="sub">Same-length windows either side of this one. Travel bars, with games, back-to-backs and minimum rest underneath.</p>
+          <div id="adjacent-body"><p class="sub">Loading adjacent windows…</p></div>
+        </div>
       </div>
     </section>
 
     <section>
-      <h2>Route</h2>
-      <div class="route-wrap">
+      <p class="sec-kicker">Geography</p>
+      <div class="sec-head"><h2>Route</h2></div>
+      <div class="card">
         <svg id="route" viewBox="0 0 920 460" role="img" aria-label="Map of the route through game venues in order"></svg>
+        <p class="route-legend"><b>●</b> home stop &nbsp; <b>○</b> away stop &nbsp;·&nbsp; stops numbered in order; leg distances in km, with the time-zone shift where it changes. Eastward legs are drawn heavier than westward. A triangle marks a high-altitude stop (1,500 m+). Outlines: Natural Earth 1:110m (public domain), simplified and embedded. A load picture, not a navigational map.</p>
       </div>
-      <p class="route-legend"><b>●</b> home stop &nbsp; <b>○</b> away stop &nbsp;·&nbsp; stops numbered in order; leg distances in km, with the time-zone shift where it changes. Eastward legs are drawn heavier than westward. A triangle marks a high-altitude stop (1,500 m+); elevation shown where known. Outlines: Natural Earth 1:110m (public domain), simplified and embedded; positions from venue coordinates on a simple equirectangular projection. A load picture, not a navigational map.</p>
     </section>
 
     <section>
-      <h2>Cumulative travel</h2>
-      <div class="cum-wrap">
-        <svg id="cumulative" viewBox="0 0 920 220" role="img" aria-label="Cumulative travel kilometres across the window"></svg>
-      </div>
-      <p class="route-legend">Inbound leg kilometres accumulated game by game. A steep step is a long leg; a flat run is a home stand. Gaps where a leg is unknown break the line rather than guessing.</p>
-    </section>
-
-    <section>
-      <h2>Pinch points</h2>
+      <p class="sec-kicker">Watch list</p>
+      <div class="sec-head"><h2>Pinch points</h2></div>
       <div id="flags"></div>
     </section>
 
-    <section>
-      <h2>Window</h2>
-      <div class="timeline" id="timeline" aria-label="Window timeline"></div>
-    </section>
-
-    <section>
-      <h2>Game by game</h2>
-      <p class="section-note">Rest advantage is this team's rest days minus the opponent's entering the game; negative means less rested. Density counts games in the prior 7 and 14 days including this one. A dash means the value is not known; it is never guessed. Earliest sleep is an estimate: tip-off plus a 2.5-hour game and 1 hour postgame; when the team flies on to the next venue, add the leg at 750 km/h plus 45 minutes ground time, shown in the destination's local time. It is the earliest realistic time, not a plan.</p>
-      <p class="icon-legend" id="icon-legend"></p>
-      <div class="table-scroll">
-      <table>
-        <thead><tr>
-          <th>Date</th><th>Fixture</th><th class="num">Travel in</th><th class="num">TZ shift</th>
-          <th class="num">Rest, us / opp</th><th class="num">Rest advantage</th>
-          <th class="num">Density 7d / 14d</th><th class="num">Earliest sleep (est.)</th><th id="player-th" hidden>Player</th><th>Notes</th>
-        </tr></thead>
-        <tbody id="games-body"></tbody>
-      </table>
+    <section id="players-section">
+      <p class="sec-kicker">Individual load</p>
+      <div class="sec-head"><h2>Players</h2></div>
+      <p class="section-note" id="players-note">Every player who has appeared for this team this season, over this window. Tick up to four to compare them side by side. Player travel is inferred from venues where he played — sitting a game does not mean he stayed home, so it understates travel for anyone who sat mid-trip. Appearances, minutes and rest are the safe comparison. A badge marks a player with an injury transaction overlapping this window; open it for what was reported.</p>
+      <div id="compare"></div>
+      <div class="players-tools no-print">
+        <input type="search" id="player-filter" placeholder="Filter players…" aria-label="Filter players">
+        <span class="hint" id="players-hint"></span>
+      </div>
+      <div class="card" style="padding-top:8px">
+        <div id="players-body"><p class="sub">Loading players…</p></div>
       </div>
     </section>
+
+    <details class="fold" id="games-fold">
+      <summary><span class="t">Game-by-game detail</span><span class="hint">Table</span></summary>
+      <div class="fold-body">
+        <p class="section-note" style="margin-bottom:10px">Rest advantage is this team's rest days minus the opponent's entering the game; negative means less rested. Density counts games in the prior 7 and 14 days including this one. A dash means the value is not known; it is never guessed. Earliest sleep assumes a 2.5-hour game, 1 hour postgame, and any onward leg at 750 km/h plus 45 minutes ground time, in the destination's local time.</p>
+        <table class="games">
+          <thead><tr>
+            <th>Date</th><th>Fixture</th><th class="num">Travel in</th><th class="num">TZ shift</th>
+            <th class="num">Rest, us / opp</th><th class="num">Rest adv.</th>
+            <th class="num">Density 7d / 14d</th><th class="num">Earliest sleep (est.)</th><th>Notes</th>
+          </tr></thead>
+          <tbody id="games-body"></tbody>
+        </table>
+      </div>
+    </details>
   </div>
 
   <footer>
-    <h2>Notes and provenance</h2>
-    <ul id="caveats"></ul>
-    <p id="provenance"></p>
-    <p class="colophon">Schedule and load only. Distances are venue-to-venue great-circle, a load proxy rather than a flight path. Features computed by the airball R package and served by airball_api; this page presents them and computes no schedule logic of its own.</p>
+    <details class="fold">
+      <summary><span class="t">Notes and provenance</span><span class="hint">Method</span></summary>
+      <div class="fold-body">
+        <ul id="caveats"></ul>
+        <p id="provenance"></p>
+        <p>Schedule and load only. Distances are venue-to-venue great-circle, a load proxy rather than a flight path. Features computed by the airball R package and served by airball_api; this page presents them and computes no schedule logic of its own.</p>
+      </div>
+    </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261222c"></script>
-<script src="sample-data.js?v=20261222c"></script>
+<script src="adapter.js?v=20261222d"></script>
+<script src="sample-data.js?v=20261222d"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -356,10 +481,11 @@ function fmtShort(iso) {
 function num(n) { return Math.round(n).toLocaleString("en-US"); }
 function showError(err) {
   $("report").hidden = true;
+  $("verdict").hidden = true;
   $("error").innerHTML = '<div class="notice error" role="alert">' +
-    "<strong>Data failed validation — nothing rendered.</strong>\n" +
+    "<strong>Nothing rendered.</strong>\n" +
     esc(err && err.message ? err.message : err) +
-    "\nFix the export and reload. Sample data is never substituted silently.</div>";
+    "\nSample data is never substituted silently.</div>";
 }
 var PINCH_LABELS = {
   back_to_back:"Back-to-back", three_in_four:"Three in four nights",
@@ -370,10 +496,40 @@ var PINCH_LABELS = {
   long_haul_leg_2500km_plus:"Long inbound leg (2,500 km+)",
   high_altitude:"High-altitude venue"
 };
+var currentReport = null;
+var leagueRanksCache = null;
+
+function verdictText(r, ranks) {
+  var s = r.summary, bits = [];
+  bits.push("<strong>" + s.games_count + " games</strong> in " +
+    r.window.days + " days");
+  if (s.total_travel_km != null)
+    bits.push("<strong>" + num(s.total_travel_km) + " km</strong> of travel");
+  bits.push(s.back_to_backs_count === 0 ? "no back-to-backs"
+    : "<strong>" + s.back_to_backs_count + " back-to-back" +
+      (s.back_to_backs_count > 1 ? "s" : "") + "</strong>");
+  var text = bits.join(", ") + ".";
+  if (ranks && ranks.total_travel_km) {
+    var v = ranks.total_travel_km;
+    var cls = v.rank <= 8 ? "hard" : v.rank >= 23 ? "easy" : "";
+    text += ' Travel ranks <span class="' + cls + '">' + v.rank +
+      " of " + v.of + "</span> hardest in the league (median " +
+      num(v.median) + " km).";
+  }
+  if (s.worst_rest_advantage_days != null &&
+      s.worst_rest_advantage_days <= -2)
+    text += ' Worst rest disadvantage is <span class="hard">' +
+      s.worst_rest_advantage_days + " days</span> — an opponent " +
+      "arrives notably fresher.";
+  return text;
+}
+
 function render(r) {
+  currentReport = r;
+  leagueRanksCache = null;
   $("error").innerHTML = "";
   $("report").hidden = false;
-  $("banner").innerHTML = (typeof urlProblems !== "undefined" && urlProblems.length
+  $("banner").innerHTML = (urlProblems.length
     ? '<div class="notice" role="note"><strong>Link adjusted.</strong> ' +
       esc(urlProblems.join(" ")) + "</div>" : "") + (r.is_sample
     ? '<div class="notice" role="note"><strong>Sample data.</strong> ' +
@@ -390,12 +546,17 @@ function render(r) {
   $("report-title").innerHTML = "<strong>" + fmtDate(r.window.start_date, true) +
     " to " + fmtDate(r.window.end_date, true) + "</strong> · " +
     r.window.days + " days" + (r.is_sample ? " · sample" : "");
+  var verdict = $("verdict");
+  verdict.hidden = false;
+  verdict.innerHTML = verdictText(r, null);
   var s = r.summary;
+  function statState(id, state) {
+    $(id).closest(".stat").className = "stat" + (state ? " " + state : "");
+  }
   $("kpi-games").textContent = s.games_count;
   $("kpi-games-note").textContent = (s.home_games != null && s.away_games != null)
     ? s.home_games + " home, " + s.away_games + " away" : "";
-  /* Null totals mean a leg is missing (incomplete_window): show
-   * unavailable, never a partial sum, NaN, or 0. */
+  statState("kpi-games", s.games_count >= Math.ceil(r.window.days / 2) ? "warn" : "");
   if (s.total_travel_km === null) {
     $("kpi-travel").textContent = "—";
     $("kpi-travel-note").textContent = "Inbound leg missing (" +
@@ -403,31 +564,37 @@ function render(r) {
       "); partial sums are not shown";
   } else {
     $("kpi-travel").innerHTML = num(s.total_travel_km) + " <small>km</small>";
-    $("kpi-travel-note").textContent = num(s.total_travel_mi) +
-      " mi, venue to venue";
+    $("kpi-travel-note").textContent = num(s.total_travel_mi) + " mi, venue to venue";
   }
+  statState("kpi-travel", "");
   if (s.net_tz_shift_hours === null) {
     $("kpi-tz").textContent = "—";
-    $("kpi-tz-note").textContent = "Inbound leg missing (" +
-      (s.net_tz_shift_null_reason || "incomplete_window") +
-      "); partial sums are not shown";
+    $("kpi-tz-note").textContent = "Inbound leg missing; partial sums are not shown";
   } else {
     $("kpi-tz").innerHTML = (s.net_tz_shift_hours > 0 ? "+" : "") +
       s.net_tz_shift_hours + " <small>h</small>";
-    $("kpi-tz-note").textContent = "Signed hours at tip-off";
+    $("kpi-tz-note").textContent = s.net_tz_shift_hours > 0
+      ? "Net eastward — the harder direction"
+      : s.net_tz_shift_hours < 0 ? "Net westward" : "No net shift";
   }
+  statState("kpi-tz", s.net_tz_shift_hours >= 3 ? "warn" : "");
   $("kpi-b2b").textContent = s.back_to_backs_count;
+  statState("kpi-b2b", s.back_to_backs_count >= 2 ? "warn" :
+    s.back_to_backs_count === 0 ? "good" : "");
   $("kpi-rest").innerHTML = s.worst_rest_advantage_days === null
     ? "—" : s.worst_rest_advantage_days + " <small>days</small>";
+  statState("kpi-rest", s.worst_rest_advantage_days <= -2 ? "warn" :
+    s.worst_rest_advantage_days >= 0 ? "good" : "");
   $("kpi-recovery").textContent = s.non_game_days;
+  statState("kpi-recovery", "");
 
-  renderLeagueReset(r);
-  loadAdjacent(r);
+  renderLoadStrip(r);
   renderRoute(r);
-  renderCumulative(r);
   renderPinch(r);
-  renderTimeline(r);
   renderGames(r);
+  loadAdjacent(r);
+  loadLeague(r);
+  loadPlayers(r);
 
   $("caveats").innerHTML = r.caveats.map(function (c) {
     return "<li>" + esc(c) + "</li>"; }).join("");
@@ -440,7 +607,131 @@ function render(r) {
     : "Provenance not supplied with this export; treat the numbers as unverified.";
 }
 
+function gameChips(g) {
+  var chips = [];
+  if (g.is_back_to_back) chips.push('<span class="chip">Back-to-back</span>');
+  if (g.is_three_in_four) chips.push('<span class="chip amber">3 in 4</span>');
+  if (g.is_four_in_six) chips.push('<span class="chip amber">4 in 6</span>');
+  if (g.rest_advantage_days != null && g.rest_advantage_days <= -2)
+    chips.push('<span class="chip">Rest ' + g.rest_advantage_days + "d</span>");
+  if (g.rest_advantage_days != null && g.rest_advantage_days >= 2)
+    chips.push('<span class="chip good">Rest +' + g.rest_advantage_days + "d</span>");
+  if (g.tz_shift_hours != null && Math.abs(g.tz_shift_hours) >= 2)
+    chips.push('<span class="chip soft">' + (g.tz_shift_hours > 0 ? "+" : "") +
+      g.tz_shift_hours + "h " + (g.tz_shift_hours > 0 ? "east" : "west") + "</span>");
+  if (g.is_high_altitude_venue)
+    chips.push('<span class="chip amber">Altitude' +
+      (g.venue_elevation_m != null ? " " + num(g.venue_elevation_m) + " m" : "") + "</span>");
+  if (g.is_neutral_site) chips.push('<span class="chip soft">Neutral site</span>');
+  return chips.join("");
+}
 
+function renderLoadStrip(r) {
+  $("icon-legend").innerHTML =
+    "<span>" + icon("home", "Home") + "Home</span>" +
+    "<span>" + icon("away", "Away") + "Away</span>" +
+    "<span>Bar = travel into the game, scaled to the longest leg</span>" +
+    "<span>Rest bars: us (green) vs opponent (grey), capped at 4 days</span>";
+  var maxLeg = Math.max.apply(null, r.games.map(function (g) {
+    return g.travel_km || 0; }).concat([1]));
+  function restBar(label, days, opp) {
+    if (days == null)
+      return '<div class="rest-pair"><span>' + label +
+        '</span><span class="unknown">unknown</span><span>—</span></div>';
+    var pct = Math.min(days, 4) / 4 * 100;
+    return '<div class="rest-pair"><span>' + label + '</span>' +
+      '<span class="rest-track' + (opp ? " opp" : "") +
+      (days === 0 ? " zero" : "") + '"><i style="width:' +
+      (days === 0 ? 100 : Math.max(pct, 6)) + '%"></i></span>' +
+      "<span>" + days + "d</span></div>";
+  }
+  $("load-strip").innerHTML = r.games.map(function (g, gi) {
+    var sleep = sleepCell(g, r.games[gi + 1] || null);
+    return '<article class="game-tile' + (g.is_back_to_back ? " b2b" : "") + '">' +
+      '<div class="gt-date">' + esc(fmtDate(g.date)) + "</div>" +
+      '<div class="gt-opp">' +
+        icon(g.location === "Home" ? "home" : "away",
+             g.location === "Home" ? "Home game" : "Away game") +
+        (g.location === "Home" ? "vs " : "@ ") + esc(g.opponent_tricode || g.opponent) +
+      "</div>" +
+      '<div class="gt-city">' + esc(g.city || "") + "</div>" +
+      '<div class="travel-bar' + ((g.travel_km || 0) >= 2500 ? " long" : "") +
+        '"><i style="width:' +
+        (g.travel_km == null ? 0 : Math.max(g.travel_km / maxLeg * 100, 2)) +
+        '%"></i></div>' +
+      '<div class="gt-row"><span>Travel in</span><b>' +
+        (g.travel_km == null ? "—" : num(g.travel_km) + " km") + "</b></div>" +
+      restBar("Us", g.rest_days, false) +
+      restBar("Opp", g.opponent_rest_days, true) +
+      '<div class="gt-row"><span>Earliest sleep</span><b>' + sleep + "</b></div>" +
+      (gameChips(g) ? '<div class="chips">' + gameChips(g) + "</div>" : "") +
+      "</article>";
+  }).join("");
+}
+
+function renderPinch(r) {
+  if (!r.pinch_points.length) {
+    $("flags").innerHTML = '<p class="none">Nothing flagged in this window — no back-to-backs, density spikes, big rest disadvantages, long eastward legs or altitude games.</p>';
+    return;
+  }
+  $("flags").innerHTML = '<div class="pinch-grid">' + r.pinch_points.map(function (p) {
+    var label = PINCH_LABELS[p.type] || p.type.replace(/_/g, " ");
+    return '<article class="pinch-card"><div class="when">' + esc(fmtDate(p.date)) +
+      '</div><div class="what">' + esc(label) + '</div><div class="detail">' +
+      esc(p.detail) + "</div></article>";
+  }).join("") + "</div>";
+}
+
+function renderGames(r) {
+  $("games-body").innerHTML = r.games.map(function (g, gi) {
+    var adv = g.rest_advantage_days;
+    var advCell = adv === null
+      ? '<span class="unknown" title="' + esc(g.rest_advantage_reason || "unknown") + '">—</span>'
+      : (adv < 0 ? '<span class="neg">' + adv + "</span>"
+                 : (adv > 0 ? '<span class="pos">+' + adv + "</span>" : "0"));
+    var notes = [];
+    if (g.is_back_to_back) notes.push("Back-to-back");
+    if (g.is_three_in_four) notes.push("3 in 4");
+    if (g.is_four_in_six) notes.push("4 in 6");
+    if (g.is_neutral_site) notes.push("Neutral site");
+    if (g.is_high_altitude_venue) notes.push("Altitude" +
+      (g.venue_elevation_m != null ? " " + num(g.venue_elevation_m) + " m" : ""));
+    if (g.travel_advantage_km != null && Math.abs(g.travel_advantage_km) >= 500) {
+      notes.push(g.travel_advantage_km > 0
+        ? "Opponent travelled " + num(g.travel_advantage_km) + " km more"
+        : "We travelled " + num(-g.travel_advantage_km) + " km more than opponent");
+    }
+    var where = [g.venue, g.city].filter(Boolean).join(", ");
+    function td(label, cls, content) {
+      return '<td data-label="' + label + '"' +
+        (cls ? ' class="' + cls + '"' : "") + ">" + content + "</td>";
+    }
+    return "<tr>" +
+      td("Date", "", esc(fmtDate(g.date))) +
+      '<td class="fixture">' +
+        icon(g.location === "Home" ? "home" : "away",
+             g.location === "Home" ? "Home game" : "Away game") +
+        "<b>" + (g.location === "Home" ? "vs " : "@ ") + esc(g.opponent) + "</b>" +
+        (where ? '<span class="where">' + esc(where) + "</span>" : "") + "</td>" +
+      td("Travel in", "num", g.travel_km === null
+        ? '<span class="unknown">—</span>' : num(g.travel_km) + " km") +
+      td("TZ shift", "num", g.tz_shift_hours == null
+        ? '<span class="unknown">—</span>'
+        : (g.tz_shift_hours > 0 ? "+" : "") + g.tz_shift_hours + " h") +
+      td("Rest us / opp", "num",
+        (g.rest_days === null ? "—"
+          : (g.is_back_to_back || g.rest_days === 0
+              ? '<span class="rest-zero">' + g.rest_days + "</span>" : g.rest_days)) +
+        " / " + (g.opponent_rest_days === null ? "—" : g.opponent_rest_days)) +
+      td("Rest adv.", "num", advCell) +
+      td("Density 7d / 14d", "num",
+        (g.games_in_prev_7d_incl === null ? "—" : g.games_in_prev_7d_incl) + " / " +
+        (g.games_in_prev_14d_incl === null ? "—" : g.games_in_prev_14d_incl)) +
+      td("Earliest sleep", "num", sleepCell(g, r.games[gi + 1] || null)) +
+      td("Notes", "flags", notes.join(" · ") || "—") +
+      "</tr>";
+  }).join("");
+}
 /* Icons: Lucide house / plane / moon (ISC licence, see comment in
  * <head>), path data embedded inline on Lucide's 24px grid with its
  * 2px stroke, round caps and joins. House = home, plane = away,
@@ -666,99 +957,6 @@ function renderRoute(r) {
   });
 }
 
-function renderPinch(r) {
-  if (!r.pinch_points.length) {
-    $("flags").innerHTML = '<p class="none">None flagged in this window.</p>';
-    return;
-  }
-  $("flags").innerHTML = '<ul class="pinch">' + r.pinch_points.map(function (p) {
-    var label = PINCH_LABELS[p.type] || p.type.replace(/_/g, " ");
-    return "<li><span class=\"when\">" + esc(fmtDate(p.date)) +
-      "</span><span class=\"what\"><b>" + esc(label) + ".</b> <span>" +
-      esc(p.detail) + "</span></span></li>";
-  }).join("") + "</ul>";
-}
-
-function renderTimeline(r) {
-  $("timeline").style.gridTemplateColumns =
-    "repeat(" + r.timeline.length + ",1fr)";
-  var byDate = {};
-  r.games.forEach(function (g) { byDate[g.date] = g; });
-  $("timeline").innerHTML = r.timeline.map(function (d) {
-    var p = d.date.split("-");
-    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
-    var game = d.type === "game";
-    return '<div class="day' + (game ? " game" : "") + '">' +
-      '<div class="dow">' + DOWS[dt.getUTCDay()] + "</div>" +
-      '<div class="dom">' + (+p[2]) + "</div>" +
-      (game ? '<div class="mark">' +
-        (byDate[d.date]
-          ? icon(byDate[d.date].location === "Home" ? "home" : "away",
-                 byDate[d.date].location === "Home" ? "Home game" : "Away game")
-          : "") +
-        esc(d.label) + "</div>" : "") +
-      "</div>";
-  }).join("");
-}
-
-function renderGames(r) {
-  $("icon-legend").innerHTML =
-    "<span>" + icon("home", "Home") + "Home</span>" +
-    "<span>" + icon("away", "Away") + "Away</span>" +
-    "<span>" + icon("rest", "Rest days") + "Rest days before the game, us / opponent</span>" +
-    "<span>" + icon("rest", "Back-to-back").replace("ic-rest", "ic-b2b") +
-    "Back-to-back, no rest day</span>";
-  $("games-body").innerHTML = r.games.map(function (g, gi) {
-    var adv = g.rest_advantage_days;
-    var advCell = adv === null
-      ? '<span class="unknown" title="' + esc(g.rest_advantage_reason || "unknown") + '">—</span>'
-      : (adv < 0 ? '<span class="neg">' + adv + "</span>"
-                 : (adv > 0 ? "+" + adv : "0"));
-    var notes = [];
-    if (g.is_back_to_back) notes.push('<span class="f">Back-to-back</span>');
-    if (g.is_three_in_four) notes.push("3 in 4");
-    if (g.is_four_in_six) notes.push("4 in 6");
-    if (g.is_neutral_site) notes.push("Neutral site");
-    if (g.is_high_altitude_venue) notes.push("Altitude" +
-      (g.venue_elevation_m != null ? " " + num(g.venue_elevation_m) + " m" : ""));
-    /* travel_advantage_km = opponent leg minus ours; positive
-     * means the opponent travelled further into this game. */
-    if (g.travel_advantage_km != null && Math.abs(g.travel_advantage_km) >= 500) {
-      notes.push(g.travel_advantage_km > 0
-        ? "Opponent travelled " + num(g.travel_advantage_km) + " km more"
-        : "We travelled " + num(-g.travel_advantage_km) + " km more than opponent");
-    }
-    var where = [g.venue, g.city].filter(Boolean).join(", ");
-    return "<tr><td>" + esc(fmtDate(g.date)) + "</td>" +
-      '<td class="fixture">' +
-      icon(g.location === "Home" ? "home" : "away",
-           g.location === "Home" ? "Home game" : "Away game") +
-      "<b>" + (g.location === "Home" ? "vs " : "@ ") +
-      esc(g.opponent) + "</b>" +
-      (where ? '<span class="where">' + esc(where) + "</span>" : "") + "</td>" +
-      '<td class="num">' + (g.travel_km === null
-        ? '<span class="unknown">—</span>'
-        : num(g.travel_km) + " km") + "</td>" +
-      '<td class="num">' + (g.tz_shift_hours === null || g.tz_shift_hours === undefined
-        ? '<span class="unknown">—</span>'
-        : (g.tz_shift_hours > 0 ? "+" : "") + g.tz_shift_hours + " h") + "</td>" +
-      '<td class="num rest-cell">' + restIcon(g) +
-      (g.rest_days === null ? "—"
-        : (g.is_back_to_back || g.rest_days === 0
-            ? '<span class="rest-zero">' + g.rest_days + "</span>" : g.rest_days)) +
-      " / " +
-      (g.opponent_rest_days === null ? "—" : g.opponent_rest_days) + "</td>" +
-      '<td class="num">' + advCell + "</td>" +
-      '<td class="num">' +
-      (g.games_in_prev_7d_incl === null ? "—" : g.games_in_prev_7d_incl) + " / " +
-      (g.games_in_prev_14d_incl === null ? "—" : g.games_in_prev_14d_incl) + "</td>" +
-      '<td class="num">' + sleepCell(g, r.games[gi + 1] || null) + "</td>" +
-      playerCell(g) +
-      '<td class="flags">' + (notes.join(" · ") || "—") + "</td></tr>";
-  }).join("");
-}
-
-
 function fmtLocalTime(iso, tz) {
   try {
     return new Intl.DateTimeFormat("en-GB", { hour: "2-digit",
@@ -777,66 +975,6 @@ function sleepCell(g, next) {
               : esc(label);
 }
 
-function renderCumulative(r) {
-  var svg = $("cumulative"), NS = "http://www.w3.org/2000/svg";
-  svg.innerHTML = "";
-  var W = 920, H = 220, padL = 64, padR = 16, padT = 18, padB = 34;
-  var games = r.games;
-  if (!games.length) return;
-  var cum = [], total = 0, known = true;
-  games.forEach(function (g) {
-    if (g.travel_km === null || g.travel_km === undefined) known = false;
-    else if (known) total += g.travel_km;
-    cum.push(known ? total : null);
-  });
-  var maxY = Math.max.apply(null, cum.filter(function (v) { return v !== null; }).concat([1]));
-  var t0 = new Date(r.window.start_date + "T00:00:00Z").getTime();
-  var t1 = t0 + r.window.days * 86400000;
-  function X(iso) { return padL + (new Date(iso).getTime() - t0) / (t1 - t0) * (W - padL - padR); }
-  function Y(v) { return H - padB - v / maxY * (H - padT - padB); }
-  function el(name, attrs, text) {
-    var e = document.createElementNS(NS, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (text != null) e.textContent = text;
-    svg.appendChild(e); return e;
-  }
-  [0, 0.5, 1].forEach(function (f) {
-    el("line", {"class": "cum-axis", x1: padL, x2: W - padR,
-      y1: Y(maxY * f), y2: Y(maxY * f)});
-    el("text", {"class": "cum-label", "text-anchor": "end",
-      x: padL - 8, y: Y(maxY * f) + 4}, num(maxY * f));
-  });
-  el("text", {"class": "cum-label", x: padL, y: H - 10},
-     fmtShort(r.window.start_date));
-  el("text", {"class": "cum-label", "text-anchor": "end", x: W - padR, y: H - 10},
-     fmtShort(r.window.end_date));
-  /* Step line, broken where a leg is unknown. */
-  var d = "", pen = false, prevY = null;
-  games.forEach(function (g, i) {
-    if (cum[i] === null) { pen = false; return; }
-    var x = X(g.tipoff_utc), y = Y(cum[i]);
-    if (!pen) { d += "M" + x.toFixed(1) + "," + y.toFixed(1); pen = true; }
-    else d += "L" + x.toFixed(1) + "," + prevY.toFixed(1) +
-              "L" + x.toFixed(1) + "," + y.toFixed(1);
-    prevY = y;
-    el("circle", {"class": "cum-dot", cx: x, cy: y, r: 3});
-  });
-  if (d) el("path", {"class": "cum-line", d: d});
-  var last = cum[cum.length - 1];
-  if (last !== null) {
-    el("text", {"class": "cum-label", "text-anchor": "end",
-      x: W - padR, y: Math.max(12, Y(last) - 8)}, num(last) + " km total");
-  }
-}
-
-
-
-/* Loading state that keeps the reader informed. Cold starts on the
- * free API instance can take a minute; a silent page reads as
- * broken. Editorial, not a spinner: small-caps stage line, elapsed
- * seconds, a hairline that fills, and plain notes as time passes.
- * The fill is time-based until a real fraction is known (league
- * context reports n/30); it never claims to be done early. */
 var loaderState = { timer: null, started: 0, stage: "", fraction: null };
 function loaderNote(secs) {
   if (secs >= 60) return "Over a minute. The API is likely waking " +
@@ -899,220 +1037,58 @@ function fetchTimeout(url, ms) {
   });
 }
 
-/* Player section + adjacent windows. Player appearances come from
- * /v1/teams/<team>/players[/<id>/road-trip]. A DNP does not mean he
- * did not travel; that caveat is printed with the numbers, not
- * buried. Picker scope: anyone who appeared for the team this
- * season. Minutes shown; player travel shown with the caveat. */
-var playerState = { id: null, data: null, rosterTeam: null };
-function playerCell(g) {
-  if (!playerState.data) return "";
-  var pg = null;
-  playerState.data.games.forEach(function (x) {
-    if (String(x.game_id) === String(g.game_id) ||
-        x.game_date_local === g.date) pg = x;
-  });
-  if (!pg) return '<td class="num">—</td>';
-  if (pg.played === true)
-    return '<td class="num"><b>Played</b>' +
-      (pg.minutes != null ? " " + Math.round(pg.minutes) + " min" : "") +
-      (pg.player_rest_days != null
-        ? '<span class="where">rest ' + pg.player_rest_days + "d</span>" : "") +
-      "</td>";
-  if (pg.played === false)
-    return '<td class="num dnp">Did not play</td>';
-  return '<td class="num dnp">Not played yet</td>';
-}
-function renderPlayer() {
-  var sec = $("player-section"), body = $("player-body");
-  var d = playerState.data;
-  $("player-th").hidden = !d;
-  if (!d) { sec.hidden = true; body.innerHTML = ""; return; }
-  sec.hidden = false;
-  $("player-heading").textContent = d.player.player;
-  var s = d.summary;
-  function stat(n, label, note) {
-    return '<div class="stat"><div class="n">' + n +
-      '</div><div class="l">' + label + '</div><div class="d">' +
-      note + "</div></div>";
-  }
-  var futureNote = (s.games_played === 0 && d.logs_through)
-    ? "<p><strong>No appearances recorded in this window yet.</strong> " +
-      "The window is ahead of the game logs (through " +
-      fmtDate(d.logs_through, true) + "), so played, minutes and " +
-      "player travel fill in as games are played. Pick an earlier " +
-      "window to see his recorded load.</p>" : "";
-  var html = futureNote + '<div class="summary player-strip">' +
-    stat(s.games_played + " <small>of " + s.team_games + "</small>",
-         "Games played", "Appearances in this window") +
-    stat(s.minutes_total == null ? "—" : num(s.minutes_total) +
-         " <small>min</small>", "Minutes",
-         "As recorded in the logs") +
-    stat((s.min_player_rest_days == null ? "—" : s.min_player_rest_days) +
-         " <small>vs " +
-         (s.min_team_rest_days == null ? "—" : s.min_team_rest_days) +
-         " team</small>", "Minimum rest, days",
-         "Between appearances vs team games") +
-    stat(s.back_to_backs_played, "Back-to-backs played",
-         "Both nights, appearance-based") +
-    "</div>";
-  html += "<p>Player travel (venues where he played): <b>" +
-    (s.player_travel_km == null ? "— (a leg is unknown; partial sums are not shown)"
-                                : num(s.player_travel_km) + " km") +
-    "</b> against team travel of <b>" +
-    (s.team_travel_km == null ? "—" : num(s.team_travel_km) + " km") +
-    "</b>. <strong>Sitting a game does not mean he stayed home</strong> — " +
-    "players usually travel with the team when inactive, so the player " +
-    "figure understates travel for anyone who sat games mid-trip. " +
-    "Appearances and rest between appearances are the safe comparison.</p>";
-  if (d.teams_in_window && d.teams_in_window.length > 1)
-    html += "<p>He appeared for " + esc(d.teams_in_window.join(" and ")) +
-      " inside this window.</p>";
-  if (d.logs_through)
-    html += "<p>Game logs run through " + fmtDate(d.logs_through, true) +
-      "; later games show as not played yet, not as DNPs.</p>";
-  if (d.pinch_points && d.pinch_points.length)
-    html += '<ul class="pinch">' + d.pinch_points.map(function (pp) {
-      return '<li><span class="when">' + esc(fmtDate(pp.game_date_local)) +
-        '</span><span class="what"><b>Back-to-back played.</b> <span>' +
-        esc(pp.detail || "") + "</span></span></li>";
-    }).join("") + "</ul>";
-  html += '<ul class="caveats">' + (d.caveats || []).map(function (c) {
-    return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
-  body.innerHTML = html;
-}
-function loadPlayer() {
-  var id = $("player").value || null;
-  playerState.id = id;
-  syncURL();
-  if (!id || $("mode").value !== "api") {
-    playerState.data = null; renderPlayer();
-    if (currentReport) renderGames(currentReport);
-    return;
-  }
-  var team = $("team").value || "LAL";
-  var days = Number($("days").value) || 14;
-  var from = $("from").value;
-  var url = API_BASE + "/v1/teams/" + team + "/players/" +
-    encodeURIComponent(id) + "/road-trip?days=" + days +
-    (from ? "&from=" + from : "");
-  $("player-section").hidden = false;
-  $("player-body").innerHTML = "<p>Loading player…</p>";
-  startLoader("Fetching player appearances");
-  fetchTimeout(url).then(function (resp) {
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    return resp.json();
-  }).then(function (j) {
-    stopLoader();
-    playerState.data = RoadTripAdapter.shapePlayerPayload(j);
-    renderPlayer();
-    if (currentReport) renderGames(currentReport);
-  }).catch(function (e) {
-    stopLoader();
-    playerState.data = null;
-    $("player-section").hidden = false;
-    $("player-heading").textContent = "Player";
-    $("player-body").innerHTML = "<p>Player data could not be loaded (" +
-      esc(e.message) + "). The team report above is unaffected.</p>";
-    $("player-th").hidden = true;
-    if (currentReport) renderGames(currentReport);
-  });
-}
-function loadRoster(keepId) {
-  var sel = $("player");
-  if ($("mode").value !== "api") {
-    sel.disabled = true;
-    sel.innerHTML = '<option value="">Team only</option>';
-    playerState.data = null; renderPlayer();
-    return;
-  }
-  var team = $("team").value || "LAL";
-  if (playerState.rosterTeam === team && sel.options.length > 1) {
-    if (keepId) sel.value = keepId;
-    return;
-  }
-  sel.disabled = true;
-  sel.innerHTML = '<option value="">Loading players…</option>';
-  startLoader("Loading the player list");
-  fetchTimeout(API_BASE + "/v1/teams/" + team + "/players").then(function (resp) {
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    return resp.json();
-  }).then(function (j) {
-    stopLoader();
-    var rows = RoadTripAdapter.shapeRosterPayload(j);
-    playerState.rosterTeam = team;
-    sel.innerHTML = '<option value="">Team only</option>' +
-      rows.map(function (r) {
-        return '<option value="' + esc(r.player_id) + '">' +
-          esc(r.player) + " (" + r.games_played_season + " gp)</option>";
-      }).join("");
-    sel.disabled = false;
-    if (keepId) {
-      sel.value = keepId;
-      if (sel.value !== keepId) {
-        urlProblems.push("Player '" + keepId + "' has not appeared for " +
-          team + " this season; showing the team report.");
-        sel.value = "";
-      }
-    }
-    loadPlayer();
-  }).catch(function (e) {
-    stopLoader();
-    playerState.rosterTeam = null;
-    sel.innerHTML = '<option value="">Players unavailable</option>';
-    sel.disabled = true;
-    $("player-section").hidden = false;
-    $("player-heading").textContent = "Player";
-    $("player-body").innerHTML = "<p>The player list could not be loaded (" +
-      esc(e.message) + "), so the picker is disabled. " +
-      "The team report above is unaffected.</p>";
-  });
-}
-/* Before/after: glance summaries for the adjacent same-length
- * windows. Two calls, cached per team+window in-page. */
+
+/* ---- Context: adjacent windows + league, both automatic ---- */
 var adjacentCache = {};
 function loadAdjacent(r) {
   var body = $("adjacent-body");
-  if (r.is_sample) {
-    body.innerHTML = "<p>Not available for sample data.</p>"; return;
+  if (r.is_sample || $("mode").value !== "api") {
+    body.innerHTML = '<p class="sub">Not available for this source.</p>';
+    return;
   }
   var team = r.team.tricode, days = r.window.days;
   var w = RoadTripAdapter.adjacentWindows(r.window.start_date, days);
   var key = team + "|" + r.window.start_date + "|" + days;
-  function row(label, win, s, current) {
-    function v(x, fmt) { return x == null ? "—" : fmt(x); }
-    return '<tr' + (current ? ' class="current"' : "") + "><td>" + label +
-      "</td><td>" + fmtShort(win.from) + " – " + fmtShort(win.to) +
-      '</td><td class="num">' + v(s && s.total_travel_km,
-        function (x) { return num(x) + " km"; }) +
-      '</td><td class="num">' + v(s && s.games_count, String) +
-      '</td><td class="num">' + v(s && s.back_to_backs_count, String) +
-      '</td><td class="num">' + v(s && s.min_rest_days, String) +
-      "</td></tr>";
-  }
   function show(prev, next) {
-    body.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
-      "<th>Window</th><th>Dates</th><th class=\"num\">Travel</th>" +
-      "<th class=\"num\">Games</th><th class=\"num\">Back-to-backs</th>" +
-      "<th class=\"num\">Min rest</th></tr></thead><tbody>" +
-      row("Previous " + days + " days", w.previous, prev, false) +
-      row("This window", w.current, {
-        total_travel_km: r.summary.total_travel_km,
-        games_count: r.summary.games_count,
-        back_to_backs_count: r.summary.back_to_backs_count,
-        min_rest_days: r.summary.min_rest_days
-      }, true) +
-      row("Next " + days + " days", w.next, next, false) +
-      "</tbody></table></div>";
+    var rows = [
+      { label: "Previous", win: w.previous, s: prev, cur: false },
+      { label: "This window", win: w.current, cur: true, s: {
+          total_travel_km: r.summary.total_travel_km,
+          games_count: r.summary.games_count,
+          back_to_backs_count: r.summary.back_to_backs_count,
+          min_rest_days: r.summary.min_rest_days } },
+      { label: "Next", win: w.next, s: next, cur: false }
+    ];
+    var maxKm = Math.max.apply(null, rows.map(function (x) {
+      return (x.s && x.s.total_travel_km) || 0; }).concat([1]));
+    body.innerHTML = rows.map(function (x) {
+      var s = x.s;
+      return '<div class="ba-row' + (x.cur ? " current" : "") + '">' +
+        '<span class="when">' + x.label + "<br><small>" +
+          fmtShort(x.win.from) + " – " + fmtShort(x.win.to) + "</small></span>" +
+        '<span class="ba-track"><i style="width:' +
+          (s && s.total_travel_km != null
+            ? Math.max(s.total_travel_km / maxKm * 100, 2) : 0) + '%"></i></span>' +
+        '<span class="ba-val">' +
+          (s && s.total_travel_km != null ? num(s.total_travel_km) + " km" : "—") +
+        "</span></div>" +
+        '<div class="ba-meta"><span>' +
+          (s ? s.games_count + " games" : "not loaded") + "</span><span>" +
+          (s ? s.back_to_backs_count + " back-to-backs" : "") + "</span><span>" +
+          (s && s.min_rest_days != null ? "min rest " + s.min_rest_days + "d" : "") +
+          "</span></div>";
+    }).join("") +
+    ((!prev || !next)
+      ? '<p class="sub">A dash means that window could not be loaded or a leg is unknown; nothing is guessed.</p>' : "");
   }
   if (adjacentCache[key]) {
     show(adjacentCache[key].prev, adjacentCache[key].next); return;
   }
-  var adjStart = Date.now();
-  body.innerHTML = "<p>Loading adjacent windows…</p>";
-  var adjTimer = setInterval(function () {
-    body.innerHTML = "<p>Loading adjacent windows… " +
-      Math.floor((Date.now() - adjStart) / 1000) + "s</p>";
+  var start = Date.now();
+  body.innerHTML = '<p class="sub">Loading adjacent windows…</p>';
+  var timer = setInterval(function () {
+    body.innerHTML = '<p class="sub">Loading adjacent windows… ' +
+      Math.floor((Date.now() - start) / 1000) + "s</p>";
   }, 500);
   function glance(from) {
     return fetchTimeout(API_BASE + "/v1/teams/" + team +
@@ -1125,99 +1101,344 @@ function loadAdjacent(r) {
   }
   Promise.all([glance(w.previous.from), glance(w.next.from)])
     .then(function (res) {
-      clearInterval(adjTimer);
+      clearInterval(timer);
+      if (currentReport !== r) return;
       adjacentCache[key] = { prev: res[0], next: res[1] };
       show(res[0], res[1]);
-      if (!res[0] || !res[1])
-        body.innerHTML += "<p>A dash means that window could not be " +
-          "loaded or a leg is unknown; nothing is guessed.</p>";
     });
 }
 
-/* League context: one glance summary per team (the lightest truthful
- * route; /v1/schedule/density is a whole season of rows). Fetched
- * only on demand, cached per window in-page, concurrency limited. */
 var leagueCache = {};
-var currentReport = null;
-function renderLeagueReset(r) {
-  currentReport = r;
-  $("league-body").innerHTML = "";
-  $("league-load").hidden = r.is_sample;
-  if (r.is_sample) {
-    $("league-body").innerHTML =
-      "<p>Not available for sample data.</p>";
+function loadLeague(r) {
+  var body = $("league-body");
+  if (r.is_sample || $("mode").value !== "api") {
+    body.innerHTML = '<p class="sub">Not available for this source.</p>';
+    return;
   }
-}
-function loadLeague() {
-  var r = currentReport;
-  if (!r) return;
   var from = r.window.start_date, days = r.window.days;
   var key = from + "|" + days;
-  var body = $("league-body");
-  function show(rows) {
+  function show(rows, failed) {
     var ranks = RoadTripAdapter.leagueRanks(rows, r.team.tricode);
-    function line(label, k, fmt) {
-      var v = ranks[k];
-      if (!v) return "<tr><td>" + label + "</td><td class=\"num\">—</td>" +
-        "<td>Not ranked: value unknown for this team.</td></tr>";
-      return "<tr><td>" + label + "</td><td class=\"num\">" + v.rank +
-        " of " + v.of + "</td><td>" + fmt(v.value) +
-        "; league median " + fmt(v.median) + "; hardest " +
-        esc(v.hardest_team) + ".</td></tr>";
-    }
-    body.innerHTML =
-      "<p>Rank 1 is the hardest stretch in the league over " +
-      fmtDate(from, true) + " to " + fmtDate(r.window.end_date, true) +
-      ". Ties share a rank.</p>" +
-      "<div class=\"table-scroll\"><table><thead><tr><th>Measure</th>" +
-      "<th class=\"num\">Rank</th><th>Detail</th></tr></thead><tbody>" +
-      line("Travel", "total_travel_km", function (v) { return num(v) + " km"; }) +
-      line("Games (density)", "games_count", function (v) { return v + " games"; }) +
-      line("Back-to-backs", "back_to_backs_count", function (v) { return String(v); }) +
-      line("Minimum rest", "min_rest_days", function (v) {
-        return v + (v === 1 ? " day" : " days"); }) +
-      "</tbody></table></div>";
+    leagueRanksCache = ranks;
+    if (currentReport === r)
+      $("verdict").innerHTML = verdictText(r, ranks);
+    var defs = [
+      ["Travel", "total_travel_km", function (v) { return num(v) + " km"; }],
+      ["Games", "games_count", function (v) { return v + " games"; }],
+      ["Back-to-backs", "back_to_backs_count", function (v) { return String(v); }],
+      ["Minimum rest", "min_rest_days", function (v) {
+        return v + (v === 1 ? " day" : " days"); }]
+    ];
+    body.innerHTML = defs.map(function (def) {
+      var v = ranks[def[1]];
+      if (!v)
+        return '<div class="dist"><div class="dist-head"><span class="name">' +
+          def[0] + '</span><span class="rank-badge">not ranked</span></div>' +
+          '<div class="dist-detail">Value unknown for this team in this window.</div></div>';
+      var span = (v.max - v.min) || 1;
+      function pos(x) { return ((x - v.min) / span * 100).toFixed(1) + "%"; }
+      var badgeCls = v.rank <= 8 ? " hard" : v.rank >= v.of - 7 ? " easy" : "";
+      return '<div class="dist"><div class="dist-head">' +
+        '<span class="name">' + def[0] + "</span>" +
+        '<span class="rank-badge' + badgeCls + '">' + v.rank + " of " + v.of +
+        " hardest</span></div>" +
+        '<div class="dist-track">' +
+          v.values.map(function (x) {
+            return '<span class="dist-dot' +
+              (x.team === r.team.tricode ? " me" : "") +
+              '" style="left:' + pos(x.value) + '" title="' +
+              esc(x.team) + ": " + esc(def[2](x.value)) + '"></span>';
+          }).join("") +
+          '<span class="dist-median" style="left:' + pos(v.median) +
+            '" title="League median"></span>' +
+        "</div>" +
+        '<div class="dist-scale"><span>' + esc(def[2](v.min)) +
+          "</span><span>" + esc(def[2](v.max)) + "</span></div>" +
+        '<div class="dist-detail"><b>' + esc(r.team.tricode) + " " +
+          esc(def[2](v.value)) + "</b> · median " + esc(def[2](v.median)) +
+          " · hardest " + esc(v.hardest_team) + "</div></div>";
+    }).join("") + (failed && failed.length
+      ? '<p class="sub">Missing: ' + esc(failed.join(", ")) +
+        " — ranks are over the " + rows.length + " teams returned.</p>" : "");
   }
-  if (leagueCache[key]) { show(leagueCache[key]); return; }
-  body.innerHTML = "<p>Loading league context (30 teams)…</p>";
-  startLoader("League context — 0 of 30 teams");
+  if (leagueCache[key]) {
+    show(leagueCache[key].rows, leagueCache[key].failed); return;
+  }
+  body.innerHTML = '<p class="sub">Loading league context — 0 of 30 teams…</p>';
   var rows = [], idx = 0, failed = [];
   function worker() {
     if (idx >= TEAMS.length) return Promise.resolve();
     var team = TEAMS[idx++];
-    var url = API_BASE + "/v1/teams/" + team +
-      "/road-trip/glance?from=" + from + "&days=" + days;
-    return fetchTimeout(url).then(function (resp) {
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      return resp.json();
-    }).then(function (j) {
-      rows.push({ team: team, summary: (j.data || {}).summary || {} });
-    }).catch(function () { failed.push(team); }).then(function () {
-      var done = rows.length + failed.length;
-      updateLoader("League context — " + done + " of 30 teams",
-                   done / TEAMS.length);
-      body.innerHTML = "<p>Loading league context — " + done +
-        " of 30 teams…</p>";
-    }).then(worker);
+    return fetchTimeout(API_BASE + "/v1/teams/" + team +
+      "/road-trip/glance?from=" + from + "&days=" + days)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      }).then(function (j) {
+        rows.push({ team: team, summary: (j.data || {}).summary || {} });
+      }).catch(function () { failed.push(team); })
+      .then(function () {
+        if (currentReport === r)
+          body.innerHTML = '<p class="sub">Loading league context — ' +
+            (rows.length + failed.length) + " of 30 teams…</p>";
+      }).then(worker);
   }
   Promise.all([worker(), worker(), worker(), worker(), worker(), worker()])
     .then(function () {
-      stopLoader();
+      if (currentReport !== r) return;
       if (failed.length === TEAMS.length) {
-        body.innerHTML = "<p>League context could not be loaded " +
-          "(all 30 calls failed — the browser may be blocking the " +
-          "API, or it is unreachable). The report above is unaffected.</p>";
+        body.innerHTML = '<p class="sub">League context could not be loaded ' +
+          "(all 30 calls failed). The report above is unaffected.</p>";
         return;
       }
-      leagueCache[key] = rows;
-      show(rows);
-      if (failed.length) {
-        body.innerHTML += "<p>Missing: " + esc(failed.join(", ")) +
-          " — ranks are over the " + rows.length + " teams returned.</p>";
-      }
+      leagueCache[key] = { rows: rows, failed: failed };
+      show(rows, failed);
     });
 }
 
+/* ---- Players: everyone, sortable, compare up to four ---- */
+var playersState = { data: null, picked: [], sortKey: "minutes_total",
+                     sortDir: -1, filter: "" };
+function loadPlayers(r) {
+  var body = $("players-body");
+  if (r.is_sample || $("mode").value !== "api") {
+    body.innerHTML = '<p class="sub">Player load needs the live API.</p>';
+    $("compare").innerHTML = "";
+    return;
+  }
+  var team = r.team.tricode, days = r.window.days, from = r.window.start_date;
+  var url = API_BASE + "/v1/teams/" + team + "/players/road-trip?from=" +
+    from + "&days=" + days;
+  var start = Date.now();
+  body.innerHTML = '<p class="sub">Loading every player…</p>';
+  var timer = setInterval(function () {
+    body.innerHTML = '<p class="sub">Loading every player… ' +
+      Math.floor((Date.now() - start) / 1000) + "s</p>";
+  }, 500);
+  fetchTimeout(url).then(function (resp) {
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.json();
+  }).then(function (j) {
+    clearInterval(timer);
+    if (currentReport !== r) return;
+    playersState.data = RoadTripAdapter.shapeBulkPlayersPayload(j);
+    /* Drop picks who are not in this team's list. */
+    var ids = playersState.data.players.map(function (p) { return p.player_id; });
+    var before = playersState.picked.length;
+    playersState.picked = playersState.picked.filter(function (id) {
+      return ids.indexOf(id) >= 0; });
+    if (playersState.picked.length !== before) syncURL();
+    renderPlayers();
+  }).catch(function (e) {
+    clearInterval(timer);
+    if (currentReport !== r) return;
+    playersState.data = null;
+    $("compare").innerHTML = "";
+    body.innerHTML = '<p class="sub">Players could not be loaded (' +
+      esc(e.message) + "). The team report above is unaffected.</p>";
+  });
+}
+
+function sortedPlayers() {
+  var rows = playersState.data.players.slice();
+  if (playersState.filter) {
+    var f = playersState.filter.toLowerCase();
+    rows = rows.filter(function (p) {
+      return p.player.toLowerCase().indexOf(f) >= 0; });
+  }
+  var k = playersState.sortKey, dir = playersState.sortDir;
+  rows.sort(function (a, b) {
+    var av = a[k], bv = b[k];
+    if (av == null && bv == null) return 0;
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === "string") return dir * av.localeCompare(bv);
+    return dir * (av - bv);
+  });
+  return rows;
+}
+
+function renderCompare() {
+  var box = $("compare");
+  if (!playersState.data || !playersState.picked.length) {
+    box.innerHTML = ""; return;
+  }
+  var all = playersState.data.players;
+  var picked = playersState.picked.map(function (id) {
+    return all.filter(function (p) { return p.player_id === id; })[0];
+  }).filter(Boolean);
+  var metrics = [
+    ["Minutes", "minutes_total", function (v) { return num(v); }],
+    ["Min / game", "minutes_per_game", function (v) { return v.toFixed(1); }],
+    ["Games", "games_played", function (v) { return String(v); }],
+    ["B2B played", "back_to_backs_played", function (v) { return String(v); }],
+    ["Travel km", "player_travel_km", function (v) { return num(v); }]
+  ];
+  box.innerHTML = '<div class="compare-grid">' + picked.map(function (p) {
+    return '<article class="compare-card"><div class="pname">' + esc(p.player) +
+      '</div><div class="psub">' +
+      (p.games_played != null && p.team_games != null
+        ? p.games_played + " of " + p.team_games + " team games" : "") +
+      (p.min_player_rest_days != null
+        ? " · min rest " + p.min_player_rest_days + "d" : "") + "</div>" +
+      metrics.map(function (m) {
+        var max = Math.max.apply(null, picked.map(function (x) {
+          return x[m[1]] || 0; }).concat([1]));
+        var v = p[m[1]];
+        return '<div class="cmp-row"><span>' + m[0] + "</span>" +
+          '<span class="cmp-track"><i style="width:' +
+          (v == null ? 0 : Math.max(v / max * 100, 2)) + '%"></i></span>' +
+          "<b>" + (v == null ? "—" : esc(m[2](v))) + "</b></div>";
+      }).join("") + "</article>";
+  }).join("") + "</div>";
+}
+
+function renderPlayers() {
+  var d = playersState.data;
+  if (!d) return;
+  renderCompare();
+  var rows = sortedPlayers();
+  var future = d.players.every(function (p) { return !p.games_played; });
+  var injMeta = d.injuries_meta;
+  var injNote = injMeta
+    ? (injMeta.coverage && injMeta.coverage.available === false
+        ? " · injury data unavailable for this window"
+        : " · injury transactions via " + (injMeta.source || "prosportstransactions.com"))
+    : "";
+  $("players-hint").textContent =
+    d.players.length + " players · logs through " +
+    (d.logs_through ? fmtDate(d.logs_through, true) : "unknown") +
+    (future ? " · no appearances recorded in this window yet — it is ahead of the logs" : "") +
+    " · tick up to four to compare" + injNote;
+  var maxMin = Math.max.apply(null, d.players.map(function (p) {
+    return p.minutes_total || 0; }).concat([1]));
+  var maxKm = Math.max.apply(null, d.players.map(function (p) {
+    return p.player_travel_km || 0; }).concat([1]));
+  function th(label, key, numCls) {
+    var arrow = playersState.sortKey === key
+      ? (playersState.sortDir < 0 ? " ↓" : " ↑") : "";
+    return '<th' + (numCls ? ' class="num"' : "") + '><button type="button" ' +
+      'data-sort="' + key + '">' + label + arrow + "</button></th>";
+  }
+  $("players-body").innerHTML =
+    '<table class="players"><thead><tr>' +
+    '<th><span class="unknown">Compare</span></th>' +
+    th("Player", "player", false) +
+    th("GP", "games_played", true) +
+    th("Minutes", "minutes_total", true) +
+    th("Min/g", "minutes_per_game", true) +
+    th("B2B", "back_to_backs_played", true) +
+    th("Min rest", "min_player_rest_days", true) +
+    th("Travel", "player_travel_km", true) +
+    "</tr></thead><tbody>" +
+    rows.map(function (p) {
+      var picked = playersState.picked.indexOf(p.player_id) >= 0;
+      function bar(v, max, hot, fmt) {
+        if (v == null) return '<span class="unknown">—</span>';
+        return '<span class="cell-bar"><span class="track' +
+          (hot ? " hot" : "") + '"><i style="width:' +
+          Math.max(v / max * 100, 2) + '%"></i></span>' + fmt(v) + "</span>";
+      }
+      var inj = p.injuries || [];
+      var hasIL = inj.some(function (x) { return x.type === "placed_on_il"; });
+      var badge = inj.length
+        ? '<span class="injury-badge' + (hasIL ? " il" : "") + '">✚ ' +
+          "Injured" + "</span>" +
+          '<button type="button" class="injury-toggle" data-injury="' +
+          esc(p.player_id) + '" aria-expanded="false">Details</button>'
+        : "";
+      var detailRow = inj.length
+        ? '<tr class="injury-detail" id="injury-' + esc(p.player_id) +
+          '" hidden><td colspan="8"><ul class="injury-list">' +
+          inj.map(function (x) {
+            return "<li><span class=\"idate\">" +
+              esc(x.date ? fmtDate(x.date, true) : "Date not reported") +
+              '</span><span class="idesc"><b>' +
+              esc(x.description || "Injury transaction reported; no description given") +
+              "</b>" +
+              (x.status ? " · status: " + esc(x.status) : "") +
+              (x.ongoing_at_window_start
+                ? " · already out when this window started" : "") +
+              "</span></li>";
+          }).join("") + "</ul>" +
+          '<p class="injury-source">Injury transactions reported by ' +
+          esc((d.injuries_meta && d.injuries_meta.source) ||
+              "prosportstransactions.com") +
+          ". Dates are transaction dates, not onset dates. " +
+          "Return dates are not reported in this source unless the note says so.</p>" +
+          "</td></tr>"
+        : "";
+      return '<tr' + (picked ? ' class="picked"' : "") + ">" +
+        '<td><input type="checkbox" class="pick" data-player="' +
+          esc(p.player_id) + '"' + (picked ? " checked" : "") +
+          ' aria-label="Compare ' + esc(p.player) + '"></td>' +
+        '<td class="pname-cell">' + esc(p.player) + badge +
+          "<small>" + (p.games_played_season != null
+            ? p.games_played_season + " gp this season" : "") +
+          (p.last_game_date ? " · last " + fmtShort(p.last_game_date) : "") +
+          "</small></td>" +
+        '<td class="num">' + (p.games_played == null ? "—" : p.games_played) + "</td>" +
+        '<td class="num">' + bar(p.minutes_total, maxMin,
+            p.minutes_total >= maxMin * 0.85,
+            function (v) { return num(v); }) + "</td>" +
+        '<td class="num">' + (p.minutes_per_game == null ? "—"
+            : p.minutes_per_game.toFixed(1)) + "</td>" +
+        '<td class="num">' + (p.back_to_backs_played == null ? "—"
+            : p.back_to_backs_played) + "</td>" +
+        '<td class="num">' + (p.min_player_rest_days == null ? "—"
+            : p.min_player_rest_days + "d") + "</td>" +
+        '<td class="num">' + bar(p.player_travel_km, maxKm, false,
+            function (v) { return num(v) + " km"; }) + "</td>" +
+        "</tr>" + detailRow;
+    }).join("") + "</tbody></table>" +
+    (rows.length ? "" : '<p class="sub">No players match that filter.</p>') +
+    (d.injuries_meta && d.injuries_meta.coverage &&
+     d.injuries_meta.coverage.note
+      ? '<p class="injury-source">Injury coverage: ' +
+        esc(d.injuries_meta.coverage.note) + "</p>" : "");
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#players-body [data-sort]"), function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-sort");
+        if (playersState.sortKey === k) playersState.sortDir *= -1;
+        else { playersState.sortKey = k; playersState.sortDir = k === "player" ? 1 : -1; }
+        renderPlayers();
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#players-body .pick"), function (cb) {
+      cb.addEventListener("change", function () {
+        var id = cb.getAttribute("data-player");
+        if (cb.checked) {
+          if (playersState.picked.length >= 4) {
+            cb.checked = false;
+            $("players-hint").textContent =
+              "Four at a time — untick one to swap another in.";
+            return;
+          }
+          playersState.picked.push(id);
+        } else {
+          playersState.picked = playersState.picked.filter(function (x) {
+            return x !== id; });
+        }
+        syncURL();
+        renderPlayers();
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#players-body .injury-toggle"), function (b) {
+      b.addEventListener("click", function () {
+        var row = document.getElementById(
+          "injury-" + b.getAttribute("data-injury"));
+        if (!row) return;
+        row.hidden = !row.hidden;
+        b.setAttribute("aria-expanded", row.hidden ? "false" : "true");
+        b.textContent = row.hidden ? "Details" : "Hide";
+      });
+    });
+}
+
+/* ---- Loading ---- */
 function configFromUI(isSample) {
   return {
     team: ($("team").value || "").trim().toUpperCase() || undefined,
@@ -1236,7 +1457,7 @@ TEAMS.forEach(function (tc) {
 function syncURL() {
   var s = { team: $("team").value || "LAL", from: $("from").value || null,
     days: Number($("days").value) || 14, mode: $("mode").value,
-    player: $("player").value || null,
+    players: playersState.picked,
     data: $("data-url").value.trim() || null };
   try {
     history.replaceState(null, "",
@@ -1262,13 +1483,8 @@ function load() {
       updateLoader("Rendering the report", 0.97);
       render(RoadTripAdapter.buildReport(text, configFromUI(false)));
       stopLoader();
-      loadRoster(playerState.id);
     }).catch(function (e) {
       stopLoader();
-      /* If the browser blocks the fetch (CORS) and an embedded
-       * snapshot of the real payload is present, show it clearly
-       * labelled with its fetch time — never sample data, never
-       * silent. */
       var snap = window.ROAD_TRIP_SNAPSHOT;
       var snapWindowOk = snap && (!from || from === snap.window_start) &&
         days === snap.window_days;
@@ -1291,9 +1507,6 @@ function load() {
   }
   try {
     if (mode === "sample") {
-      /* Sample fixtures are a fixed fictional window (team EXM);
-       * the team/date controls describe real data and must not
-       * filter them away. */
       var cfg = Object.assign({}, RoadTripSample.config,
         { days: Number($("days").value) || RoadTripSample.config.days,
           isSample: true });
@@ -1324,8 +1537,8 @@ $("mode").addEventListener("change", function () {
 $("file").addEventListener("change", load);
 $("load").addEventListener("click", load);
 $("team").addEventListener("change", function () {
-  playerState.id = null; playerState.data = null;
-  playerState.rosterTeam = null; renderPlayer();
+  playersState.picked = [];
+  playersState.data = null;
   if ($("mode").value === "api" || $("mode").value === "sample") load();
   else syncURL();
 });
@@ -1335,12 +1548,28 @@ $("team").addEventListener("change", function () {
     else syncURL();
   });
 });
-$("league-load").addEventListener("click", loadLeague);
-$("player").addEventListener("change", loadPlayer);
+/* Print: expand folded sections so the PDF is complete, then
+ * restore whatever the reader had open. */
+var printFoldState = null;
+window.addEventListener("beforeprint", function () {
+  var folds = document.querySelectorAll("details.fold");
+  printFoldState = Array.prototype.map.call(folds, function (d) {
+    var was = d.open; d.open = true; return was;
+  });
+});
+window.addEventListener("afterprint", function () {
+  if (!printFoldState) return;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("details.fold"), function (d, i) {
+      d.open = !!printFoldState[i];
+    });
+  printFoldState = null;
+});
+$("player-filter").addEventListener("input", function () {
+  playersState.filter = $("player-filter").value.trim();
+  if (playersState.data) renderPlayers();
+});
 
-/* Shareable URL state: ?team=BOS&from=2027-01-05&days=21
- * (plus mode/data for sample/file/url). Invalid values fall back
- * with a visible notice, never silently. */
 (function init() {
   var today = new Date().toISOString().slice(0, 10);
   var s = RoadTripAdapter.parseReportParams(location.search, today);
@@ -1355,7 +1584,7 @@ $("player").addEventListener("change", loadPlayer);
   }
   $("days").value = s.days;
   $("mode").value = s.mode;
-  playerState.id = s.player || null;
+  playersState.picked = s.players || [];
   $("file").hidden = s.mode !== "file";
   $("data-url").hidden = s.mode !== "url";
   if (s.data) $("data-url").value = s.data;

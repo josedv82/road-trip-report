@@ -765,14 +765,20 @@
       problems.push("Unknown source '" + q.get("mode") + "'; using the live API.");
       mode = "api";
     }
-    var player = q.get("player") || null;
-    if (player !== null && !/^[A-Za-z0-9_-]{1,32}$/.test(player)) {
-      problems.push("Player id '" + player + "' in the link is not " +
-        "valid; showing the team report.");
-      player = null;
-    }
+    var players = [];
+    var rawPlayers = q.get("players") || q.get("player") || "";
+    rawPlayers.split(",").forEach(function (id) {
+      id = id.trim();
+      if (!id) return;
+      if (!/^[A-Za-z0-9_-]{1,32}$/.test(id)) {
+        problems.push("Player id '" + id + "' in the link is not " +
+          "valid; it was dropped from the comparison.");
+        return;
+      }
+      if (players.indexOf(id) < 0 && players.length < 4) players.push(id);
+    });
     return { team: team, from: from, days: days, mode: mode,
-             player: player,
+             player: players[0] || null, players: players,
              data: q.get("data") || null, problems: problems };
   }
   function reportParamsToSearch(s) {
@@ -780,7 +786,9 @@
     q.set("team", s.team);
     if (s.from) q.set("from", s.from);
     q.set("days", String(s.days));
-    if (s.player) q.set("player", s.player);
+    var plist = s.players && s.players.length ? s.players
+      : (s.player ? [s.player] : []);
+    if (plist.length) q.set("players", plist.join(","));
     if (s.mode && s.mode !== "api") q.set("mode", s.mode);
     if (s.mode === "url" && s.data) q.set("data", s.data);
     return "?" + q.toString();
@@ -841,7 +849,11 @@
         hardest_team: vals.slice().sort(function (a, b) {
           return dir < 0 ? b.summary[key] - a.summary[key]
                          : a.summary[key] - b.summary[key];
-        })[0].team };
+        })[0].team,
+        min: sorted[0], max: sorted[sorted.length - 1],
+        values: vals.map(function (r) {
+          return { team: r.team, value: r.summary[key] };
+        }) };
     });
     return out;
   }
@@ -903,6 +915,45 @@
     }).filter(function (r) { return r.player_id && r.player; });
   }
 
+  /* Shape the bulk all-players payload. Nulls stay null. */
+  function shapeBulkPlayersPayload(payload) {
+    if (!payload || !payload.data ||
+        !Array.isArray(payload.data.players))
+      throw AdapterError(["Bulk players payload is malformed: " +
+        "expected {data:{players[]}}."]);
+    var d = payload.data;
+    function n(v) { var x = denull(v); return typeof x === "number" ? x : null; }
+    return {
+      team: d.team, window: d.window || null,
+      logs_through: denull(d.logs_through),
+      team_summary: d.team_summary || {},
+      caveats: d.caveats || [],
+      injuries_meta: d.injuries || null,
+      players: d.players.map(function (r) {
+        return {
+          player_id: String(r.player_id), player: r.player,
+          games_played: n(r.games_played),
+          team_games: n(r.team_games),
+          minutes_total: n(r.minutes_total),
+          minutes_per_game: n(r.minutes_per_game),
+          back_to_backs_played: n(r.back_to_backs_played),
+          min_player_rest_days: n(r.min_player_rest_days),
+          player_travel_km: n(r.player_travel_km),
+          player_travel_incomplete: !!r.player_travel_incomplete,
+          games_played_season: n(r.games_played_season),
+          minutes_total_season: n(r.minutes_total_season),
+          last_game_date: denull(r.last_game_date),
+          injuries: Array.isArray(r.injuries) ? r.injuries.map(function (x) {
+            return { date: denull(x.date), type: denull(x.type),
+              description: denull(x.description),
+              status: denull(x.status),
+              ongoing_at_window_start: !!x.ongoing_at_window_start };
+          }) : []
+        };
+      }).filter(function (r) { return r.player_id && r.player; })
+    };
+  }
+
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     AIRBALL_REQUIRED_COLUMNS: AIRBALL_REQUIRED,
@@ -921,6 +972,7 @@
     adjacentWindows: adjacentWindows,
     shapePlayerPayload: shapePlayerPayload,
     shapeRosterPayload: shapeRosterPayload,
+    shapeBulkPlayersPayload: shapeBulkPlayersPayload,
     REPORT_TEAMS: REPORT_TEAMS
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

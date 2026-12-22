@@ -249,7 +249,7 @@ test("live /v1 wrapper: {data,meta}, {} nulls, leg coordinates", () => {
 test("URL params round-trip; invalid values fall back with problems", () => {
   const ok = adapter.parseReportParams("?team=BOS&from=2027-01-05&days=21", "2026-12-22");
   assert.deepEqual(ok, { team: "BOS", from: "2027-01-05", days: 21,
-    mode: "api", player: null, data: null, problems: [] });
+    mode: "api", player: null, players: [], data: null, problems: [] });
   assert.equal(adapter.reportParamsToSearch(ok), "?team=BOS&from=2027-01-05&days=21");
   const bad = adapter.parseReportParams("?team=XXX&from=2027-02-30&days=99&mode=nope", "2026-12-22");
   assert.equal(bad.team, "LAL"); assert.equal(bad.from, "2026-12-22");
@@ -277,7 +277,11 @@ test("league ranks: hardest is 1, ties share rank, nulls unranked", () => {
     { team: "DDD", summary: { total_travel_km: null, games_count: 6, back_to_backs_count: 0, min_rest_days: 2 } }
   ];
   const r = adapter.leagueRanks(rows, "BBB");
-  assert.deepEqual(r.total_travel_km, { value: 5000, rank: 2, of: 3, median: 5000, hardest_team: "AAA" });
+  assert.equal(r.total_travel_km.rank, 2);
+  assert.equal(r.total_travel_km.median, 5000);
+  assert.equal(r.total_travel_km.min, 5000);
+  assert.equal(r.total_travel_km.max, 9000);
+  assert.equal(r.total_travel_km.values.length, 3);
   assert.equal(r.games_count.rank, 1);
   assert.equal(r.min_rest_days.rank, 1);
   assert.equal(adapter.leagueRanks(rows, "DDD").total_travel_km, null);
@@ -288,7 +292,7 @@ test("player URL param round-trips; invalid id falls back visibly", () => {
     "?team=LAL&from=2026-12-22&days=14&player=2544", "2026-12-22");
   assert.equal(ok.player, "2544");
   assert.equal(adapter.reportParamsToSearch(ok),
-    "?team=LAL&from=2026-12-22&days=14&player=2544");
+    "?team=LAL&from=2026-12-22&days=14&players=2544");
   const bad = adapter.parseReportParams("?player=<script>", "2026-12-22");
   assert.equal(bad.player, null);
   assert.equal(bad.problems.length, 1);
@@ -326,4 +330,47 @@ test("roster shaping keeps stable ids as strings", () => {
   assert.deepEqual(rows, [{ player_id: "2544", player: "Example Player",
     last_game_date: "2026-12-21", games_played_season: 25,
     minutes_total_season: null }]);
+});
+
+test("multi-player URL param: up to four, deduped, invalid dropped", () => {
+  const ok = adapter.parseReportParams(
+    "?players=1,2,2,3,4,5", "2026-12-22");
+  assert.deepEqual(ok.players, ["1", "2", "3", "4"]);
+  assert.equal(adapter.reportParamsToSearch(ok).includes("players=1%2C2%2C3%2C4"), true);
+  const bad = adapter.parseReportParams("?players=1,<x>", "2026-12-22");
+  assert.deepEqual(bad.players, ["1"]);
+  assert.equal(bad.problems.length, 1);
+});
+
+test("bulk players shaping: nulls stay null, ids strings", () => {
+  const d = adapter.shapeBulkPlayersPayload({ data: {
+    team: "DEN", logs_through: "2026-12-20",
+    team_summary: { team_games: 6 },
+    players: [{ player_id: 203999, player: "Example", games_played: 6,
+      minutes_total: 210, minutes_per_game: 35, player_travel_km: {},
+      back_to_backs_played: 1, min_player_rest_days: 0 }],
+    caveats: ["A DNP does not mean he did not travel."]
+  } });
+  assert.equal(d.players[0].player_id, "203999");
+  assert.equal(d.players[0].player_travel_km, null);
+  assert.throws(() => adapter.shapeBulkPlayersPayload({ data: {} }),
+    /malformed/);
+});
+
+test("bulk players: injury rows shaped, missing stays empty", () => {
+  const d = adapter.shapeBulkPlayersPayload({ data: {
+    team: "NYK", logs_through: "2026-12-20",
+    injuries: { source: "prosportstransactions.com",
+      coverage: { available: true } },
+    players: [
+      { player_id: 1, player: "Hurt Example", games_played: 2,
+        injuries: [{ date: "2026-12-10", type: "placed_on_il",
+          description: "placed on IL with sprained right ankle",
+          status: "IL", ongoing_at_window_start: false }] },
+      { player_id: 2, player: "Healthy Example", games_played: 6 }
+    ] } });
+  assert.equal(d.players[0].injuries[0].description,
+    "placed on IL with sprained right ankle");
+  assert.deepEqual(d.players[1].injuries, []);
+  assert.equal(d.injuries_meta.coverage.available, true);
 });
