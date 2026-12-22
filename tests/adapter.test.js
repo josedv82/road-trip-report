@@ -249,7 +249,7 @@ test("live /v1 wrapper: {data,meta}, {} nulls, leg coordinates", () => {
 test("URL params round-trip; invalid values fall back with problems", () => {
   const ok = adapter.parseReportParams("?team=BOS&from=2027-01-05&days=21", "2026-12-22");
   assert.deepEqual(ok, { team: "BOS", from: "2027-01-05", days: 21,
-    mode: "api", data: null, problems: [] });
+    mode: "api", player: null, data: null, problems: [] });
   assert.equal(adapter.reportParamsToSearch(ok), "?team=BOS&from=2027-01-05&days=21");
   const bad = adapter.parseReportParams("?team=XXX&from=2027-02-30&days=99&mode=nope", "2026-12-22");
   assert.equal(bad.team, "LAL"); assert.equal(bad.from, "2026-12-22");
@@ -281,4 +281,49 @@ test("league ranks: hardest is 1, ties share rank, nulls unranked", () => {
   assert.equal(r.games_count.rank, 1);
   assert.equal(r.min_rest_days.rank, 1);
   assert.equal(adapter.leagueRanks(rows, "DDD").total_travel_km, null);
+});
+
+test("player URL param round-trips; invalid id falls back visibly", () => {
+  const ok = adapter.parseReportParams(
+    "?team=LAL&from=2026-12-22&days=14&player=2544", "2026-12-22");
+  assert.equal(ok.player, "2544");
+  assert.equal(adapter.reportParamsToSearch(ok),
+    "?team=LAL&from=2026-12-22&days=14&player=2544");
+  const bad = adapter.parseReportParams("?player=<script>", "2026-12-22");
+  assert.equal(bad.player, null);
+  assert.equal(bad.problems.length, 1);
+});
+
+test("adjacent windows are same-length and contiguous", () => {
+  const w = adapter.adjacentWindows("2026-12-22", 14);
+  assert.deepEqual(w.previous, { from: "2026-12-08", to: "2026-12-21", days: 14 });
+  assert.deepEqual(w.current, { from: "2026-12-22", to: "2027-01-04", days: 14 });
+  assert.deepEqual(w.next, { from: "2027-01-05", to: "2027-01-18", days: 14 });
+});
+
+test("player payload shaping: jsonlite nulls denulled, never zero", () => {
+  const d = adapter.shapePlayerPayload({ data: {
+    player: { player_id: "2544", player: "Example Player" },
+    summary: { team_games: 7, games_played: 5, minutes_total: 160,
+      player_travel_km: {}, team_travel_km: 4736.7 },
+    games: [{ game_id: "1", played: true, minutes: 32 },
+            { game_id: "2", played: {}, minutes: {} }],
+    caveats: ["A DNP does not mean he did not travel."]
+  }, meta: {} });
+  assert.equal(d.summary.player_travel_km, null);
+  assert.equal(d.games[1].played, null);
+  assert.equal(d.games[1].minutes, null);
+  assert.throws(() => adapter.shapePlayerPayload({ data: {} }),
+    /malformed/);
+});
+
+test("roster shaping keeps stable ids as strings", () => {
+  const rows = adapter.shapeRosterPayload({ data: { players: [
+    { player_id: 2544, player: "Example Player",
+      last_game_date: "2026-12-21", games_played_season: 25,
+      minutes_total_season: {} }
+  ] } });
+  assert.deepEqual(rows, [{ player_id: "2544", player: "Example Player",
+    last_game_date: "2026-12-21", games_played_season: 25,
+    minutes_total_season: null }]);
 });

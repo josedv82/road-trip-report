@@ -10,7 +10,14 @@ Links are shareable. `?team=BOS&from=2027-01-05&days=21` opens that
 exact report, so you can send someone the stretch you're talking
 about instead of describing it. There's also a league view that ranks
 the stretch against the other 29 teams, which is usually where the
-argument starts.
+argument starts, and a before-and-after table so a hard stretch can
+be read against the windows either side of it.
+
+You can also pick a player. Anyone who has appeared for the team
+this season is in the list. You get games played against team games,
+minutes, rest between appearances, and travel between venues where
+he actually played, marked game by game in the table. Add
+`&player=<id>` to the link and it opens on him.
 
 ## How it works
 
@@ -41,6 +48,11 @@ asks. What you do with that is your call.
   they're definitely not prescriptions.
 - The earliest-sleep estimate is exactly that, an estimate. The
   assumptions are printed on the page so you can disagree with them.
+- Player travel comes from game logs, so it's venues where he
+  played. Sitting a game doesn't mean he stayed home — players
+  usually travel when inactive — so that figure understates travel
+  for anyone who sat games mid-trip. Appearances and rest between
+  appearances are the comparison to trust.
 - If something is unknown, it shows as a dash. I'd rather show a gap
   than a made-up number. Totals that would be incomplete say so.
 - The map is Natural Earth outlines, simplified. Good enough to see

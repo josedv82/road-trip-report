@@ -1,8 +1,9 @@
 # Player section — design and API spec (groundwork only)
 
-Status: spec, 2026-12-22. Nothing implemented, nothing pushed.
-Implementation needs Jose's approval (new /v1 endpoint in airball_api,
-then a report section). Standing rules apply: plain register, no
+Status: implemented 2026-12-22 (airball_api PR #17 + report player
+section). Defaults chosen for the open questions below: picker =
+anyone who appeared for the team this season; minutes included;
+player_travel_km shown with the DNP caveat prominent. Standing rules apply: plain register, no
 audience framing, no job/employer mention, honest nulls, no win
 probability.
 

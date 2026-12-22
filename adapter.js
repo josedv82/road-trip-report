@@ -684,6 +684,11 @@
         net_tz_shift_incomplete: tz.incomplete,
         net_tz_shift_null_reason: tz.incomplete
           ? "incomplete_window" : null,
+        min_rest_days: (function () {
+          var rests = games.map(function (g) { return g.rest_days; })
+            .filter(function (v) { return v !== null && v !== undefined; });
+          return rests.length ? Math.min.apply(null, rests) : null;
+        })(),
         worst_rest_advantage_days: restAdvs.length
           ? Math.min.apply(null, restAdvs) : null,
         non_game_days: timeline.filter(function (d) {
@@ -760,7 +765,14 @@
       problems.push("Unknown source '" + q.get("mode") + "'; using the live API.");
       mode = "api";
     }
+    var player = q.get("player") || null;
+    if (player !== null && !/^[A-Za-z0-9_-]{1,32}$/.test(player)) {
+      problems.push("Player id '" + player + "' in the link is not " +
+        "valid; showing the team report.");
+      player = null;
+    }
     return { team: team, from: from, days: days, mode: mode,
+             player: player,
              data: q.get("data") || null, problems: problems };
   }
   function reportParamsToSearch(s) {
@@ -768,6 +780,7 @@
     q.set("team", s.team);
     if (s.from) q.set("from", s.from);
     q.set("days", String(s.days));
+    if (s.player) q.set("player", s.player);
     if (s.mode && s.mode !== "api") q.set("mode", s.mode);
     if (s.mode === "url" && s.data) q.set("data", s.data);
     return "?" + q.toString();
@@ -833,6 +846,63 @@
     return out;
   }
 
+
+  /* Adjacent windows of the same length, for before/after context.
+   * Pure date arithmetic on ISO dates (UTC, no DST surprises). */
+  function adjacentWindows(from, days) {
+    function shift(iso, n) {
+      var d = new Date(iso + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    return {
+      previous: { from: shift(from, -days),
+                  to: shift(from, -1), days: days },
+      current: { from: from, to: shift(from, days - 1), days: days },
+      next: { from: shift(from, days),
+              to: shift(from, 2 * days - 1), days: days }
+    };
+  }
+  /* Shape a /v1 player payload ({data, meta}) for rendering.
+   * R jsonlite nulls arrive as {}; denull them. Unknown stays
+   * null, never 0. Throws AdapterError on a malformed payload. */
+  function shapePlayerPayload(payload) {
+    if (!payload || !payload.data || !payload.data.player ||
+        !payload.data.summary || !Array.isArray(payload.data.games))
+      throw AdapterError(["Player payload is malformed: expected " +
+        "{data:{player, summary, games[]}}."]);
+    var d = payload.data;
+    function clean(o) {
+      if (Array.isArray(o)) return o.map(clean);
+      if (o && typeof o === "object") {
+        if (!Object.keys(o).length) return null;
+        var out = {};
+        Object.keys(o).forEach(function (k) { out[k] = clean(o[k]); });
+        return out;
+      }
+      return o;
+    }
+    d = clean(d);
+    d.caveats = d.caveats || [];
+    d.legs = d.legs || [];
+    d.pinch_points = d.pinch_points || [];
+    d.teams_in_window = d.teams_in_window || [];
+    return d;
+  }
+  /* Shape the roster payload into picker rows. */
+  function shapeRosterPayload(payload) {
+    if (!payload || !payload.data ||
+        !Array.isArray(payload.data.players))
+      throw AdapterError(["Roster payload is malformed: expected " +
+        "{data:{players[]}}."]);
+    return payload.data.players.map(function (r) {
+      return { player_id: String(r.player_id), player: r.player,
+        last_game_date: denull(r.last_game_date),
+        games_played_season: denull(r.games_played_season),
+        minutes_total_season: denull(r.minutes_total_season) };
+    }).filter(function (r) { return r.player_id && r.player; });
+  }
+
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     AIRBALL_REQUIRED_COLUMNS: AIRBALL_REQUIRED,
@@ -848,6 +918,9 @@
     sleepEstimate: sleepEstimate,
     SLEEP_ASSUMPTIONS: SLEEP_ASSUMPTIONS,
     leagueRanks: leagueRanks,
+    adjacentWindows: adjacentWindows,
+    shapePlayerPayload: shapePlayerPayload,
+    shapeRosterPayload: shapeRosterPayload,
     REPORT_TEAMS: REPORT_TEAMS
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

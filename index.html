@@ -147,6 +147,21 @@
   footer .colophon{margin-top:20px;font-size:12px}
 
   .league{margin-top:14px;font-size:14px}
+  .adjacent td:first-child{font-weight:600}
+  .adjacent tr.current td{background:rgba(0,0,0,.035)}
+  .player-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:6px}
+  @media(max-width:760px){.player-strip{grid-template-columns:repeat(2,1fr)}}
+  .dnp{color:var(--muted)}
+  #loader{margin:18px 0 4px}
+  #loader .loader-line{display:flex;justify-content:space-between;gap:16px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    font-weight:600}
+  #loader .loader-stage{color:var(--ink)}
+  #loader .loader-elapsed{color:var(--muted);font-variant-numeric:tabular-nums}
+  #loader .loader-note{margin:6px 0 0;color:var(--muted);font-size:14px}
+  #loader .loader-track{height:2px;background:var(--rule);margin-top:8px}
+  #loader .loader-fill{height:2px;background:var(--accent);width:4%;
+    transition:width .3s linear}
   .league p{margin:0 0 8px;color:var(--muted);max-width:76ch}
   .league table{min-width:0}
   .league td:first-child{font-weight:600}
@@ -190,6 +205,11 @@
         <option value="31">31 days</option>
       </select>
     </label>
+    <label>Player
+      <select id="player" disabled>
+        <option value="">Team only</option>
+      </select>
+    </label>
     <label>Source
       <select id="mode">
         <option value="api" selected>Live API</option>
@@ -205,6 +225,12 @@
     <button type="button" onclick="window.print()">Print</button>
   </div>
 
+  <div id="loader" hidden role="status" aria-live="polite">
+    <div class="loader-line"><span class="loader-stage" id="loader-stage">Loading</span>
+    <span class="loader-elapsed" id="loader-elapsed">0s</span></div>
+    <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
+    <p class="loader-note" id="loader-note"></p>
+  </div>
   <div id="banner"></div>
   <div id="error"></div>
 
@@ -217,6 +243,20 @@
       <div class="stat"><div class="n" id="kpi-rest">–</div><div class="l">Worst rest disadvantage</div><div class="d">Days vs opponent, one game</div></div>
       <div class="stat"><div class="n" id="kpi-recovery">–</div><div class="l">Non-game days</div><div class="d">In the window</div></div>
     </div>
+
+    <section>
+      <h2>Before and after</h2>
+      <div class="league adjacent" id="adjacent">
+        <p>The same-length windows either side of this one, so a hard
+        stretch can be read against what came before and what follows.</p>
+        <div id="adjacent-body"><p>Loading adjacent windows…</p></div>
+      </div>
+    </section>
+
+    <section id="player-section" hidden>
+      <h2 id="player-heading">Player</h2>
+      <div id="player-body"></div>
+    </section>
 
     <section>
       <h2>League context</h2>
@@ -264,7 +304,7 @@
         <thead><tr>
           <th>Date</th><th>Fixture</th><th class="num">Travel in</th><th class="num">TZ shift</th>
           <th class="num">Rest, us / opp</th><th class="num">Rest advantage</th>
-          <th class="num">Density 7d / 14d</th><th class="num">Earliest sleep (est.)</th><th>Notes</th>
+          <th class="num">Density 7d / 14d</th><th class="num">Earliest sleep (est.)</th><th id="player-th" hidden>Player</th><th>Notes</th>
         </tr></thead>
         <tbody id="games-body"></tbody>
       </table>
@@ -382,6 +422,7 @@ function render(r) {
   $("kpi-recovery").textContent = s.non_game_days;
 
   renderLeagueReset(r);
+  loadAdjacent(r);
   renderRoute(r);
   renderCumulative(r);
   renderPinch(r);
@@ -712,6 +753,7 @@ function renderGames(r) {
       (g.games_in_prev_7d_incl === null ? "—" : g.games_in_prev_7d_incl) + " / " +
       (g.games_in_prev_14d_incl === null ? "—" : g.games_in_prev_14d_incl) + "</td>" +
       '<td class="num">' + sleepCell(g, r.games[gi + 1] || null) + "</td>" +
+      playerCell(g) +
       '<td class="flags">' + (notes.join(" · ") || "—") + "</td></tr>";
   }).join("");
 }
@@ -787,6 +829,305 @@ function renderCumulative(r) {
   }
 }
 
+
+
+/* Loading state that keeps the reader informed. Cold starts on the
+ * free API instance can take a minute; a silent page reads as
+ * broken. Editorial, not a spinner: small-caps stage line, elapsed
+ * seconds, a hairline that fills, and plain notes as time passes.
+ * The fill is time-based until a real fraction is known (league
+ * context reports n/30); it never claims to be done early. */
+var loaderState = { timer: null, started: 0, stage: "", fraction: null };
+function loaderNote(secs) {
+  if (secs >= 60) return "Over a minute. The API is likely waking " +
+    "from sleep and loading the season. It should land shortly; " +
+    "if it passes two minutes it will time out and say so.";
+  if (secs >= 25) return "Still working. A cold start on the free " +
+    "API instance can take up to a minute.";
+  if (secs >= 8) return "The API may be waking from sleep. " +
+    "First load is the slow one.";
+  return "";
+}
+function loaderTick() {
+  var secs = Math.floor((Date.now() - loaderState.started) / 1000);
+  $("loader-elapsed").textContent = secs + "s";
+  $("loader-note").textContent = loaderNote(secs);
+  var frac = loaderState.fraction;
+  if (frac === null) {
+    /* Asymptotic: approaches but never reaches full while waiting. */
+    frac = Math.min(0.92, 1 - Math.exp(-secs / 18));
+  }
+  $("loader-fill").style.width = Math.max(4, frac * 100) + "%";
+}
+function startLoader(stage) {
+  loaderState.started = Date.now();
+  loaderState.fraction = null;
+  $("loader").hidden = false;
+  updateLoader(stage);
+  if (loaderState.timer) clearInterval(loaderState.timer);
+  loaderState.timer = setInterval(loaderTick, 250);
+  loaderTick();
+}
+function updateLoader(stage, fraction) {
+  loaderState.stage = stage;
+  if (fraction !== undefined) loaderState.fraction = fraction;
+  $("loader-stage").textContent = stage;
+  if (!$("loader").hidden) loaderTick();
+}
+function stopLoader() {
+  if (loaderState.timer) clearInterval(loaderState.timer);
+  loaderState.timer = null;
+  $("loader-fill").style.width = "100%";
+  $("loader").hidden = true;
+}
+/* Fetch with an honest timeout: 120s, then a message that names
+ * what happened instead of spinning forever. */
+function fetchTimeout(url, ms) {
+  ms = ms || 120000;
+  if (typeof AbortController === "undefined") return fetch(url);
+  var ctl = new AbortController();
+  var timer = setTimeout(function () { ctl.abort(); }, ms);
+  return fetch(url, { signal: ctl.signal }).then(function (resp) {
+    clearTimeout(timer); return resp;
+  }).catch(function (e) {
+    clearTimeout(timer);
+    if (e && e.name === "AbortError")
+      throw new Error("Timed out after " + Math.round(ms / 1000) +
+        "s waiting for the API. It may still be waking up — " +
+        "press Load to retry.");
+    throw e;
+  });
+}
+
+/* Player section + adjacent windows. Player appearances come from
+ * /v1/teams/<team>/players[/<id>/road-trip]. A DNP does not mean he
+ * did not travel; that caveat is printed with the numbers, not
+ * buried. Picker scope: anyone who appeared for the team this
+ * season. Minutes shown; player travel shown with the caveat. */
+var playerState = { id: null, data: null, rosterTeam: null };
+function playerCell(g) {
+  if (!playerState.data) return "";
+  var pg = null;
+  playerState.data.games.forEach(function (x) {
+    if (String(x.game_id) === String(g.game_id) ||
+        x.game_date_local === g.date) pg = x;
+  });
+  if (!pg) return '<td class="num">—</td>';
+  if (pg.played === true)
+    return '<td class="num"><b>Played</b>' +
+      (pg.minutes != null ? " " + Math.round(pg.minutes) + " min" : "") +
+      (pg.player_rest_days != null
+        ? '<span class="where">rest ' + pg.player_rest_days + "d</span>" : "") +
+      "</td>";
+  if (pg.played === false)
+    return '<td class="num dnp">Did not play</td>';
+  return '<td class="num dnp">Not played yet</td>';
+}
+function renderPlayer() {
+  var sec = $("player-section"), body = $("player-body");
+  var d = playerState.data;
+  $("player-th").hidden = !d;
+  if (!d) { sec.hidden = true; body.innerHTML = ""; return; }
+  sec.hidden = false;
+  $("player-heading").textContent = d.player.player;
+  var s = d.summary;
+  function stat(n, label, note) {
+    return '<div class="stat"><div class="n">' + n +
+      '</div><div class="l">' + label + '</div><div class="d">' +
+      note + "</div></div>";
+  }
+  var html = '<div class="summary player-strip">' +
+    stat(s.games_played + " <small>of " + s.team_games + "</small>",
+         "Games played", "Appearances in this window") +
+    stat(s.minutes_total == null ? "—" : num(s.minutes_total) +
+         " <small>min</small>", "Minutes",
+         "As recorded in the logs") +
+    stat((s.min_player_rest_days == null ? "—" : s.min_player_rest_days) +
+         " <small>vs " +
+         (s.min_team_rest_days == null ? "—" : s.min_team_rest_days) +
+         " team</small>", "Minimum rest, days",
+         "Between appearances vs team games") +
+    stat(s.back_to_backs_played, "Back-to-backs played",
+         "Both nights, appearance-based") +
+    "</div>";
+  html += "<p>Player travel (venues where he played): <b>" +
+    (s.player_travel_km == null ? "— (a leg is unknown; partial sums are not shown)"
+                                : num(s.player_travel_km) + " km") +
+    "</b> against team travel of <b>" +
+    (s.team_travel_km == null ? "—" : num(s.team_travel_km) + " km") +
+    "</b>. <strong>Sitting a game does not mean he stayed home</strong> — " +
+    "players usually travel with the team when inactive, so the player " +
+    "figure understates travel for anyone who sat games mid-trip. " +
+    "Appearances and rest between appearances are the safe comparison.</p>";
+  if (d.teams_in_window && d.teams_in_window.length > 1)
+    html += "<p>He appeared for " + esc(d.teams_in_window.join(" and ")) +
+      " inside this window.</p>";
+  if (d.logs_through)
+    html += "<p>Game logs run through " + fmtDate(d.logs_through, true) +
+      "; later games show as not played yet, not as DNPs.</p>";
+  if (d.pinch_points && d.pinch_points.length)
+    html += '<ul class="pinch">' + d.pinch_points.map(function (pp) {
+      return '<li><span class="when">' + esc(fmtDate(pp.game_date_local)) +
+        '</span><span class="what"><b>Back-to-back played.</b> <span>' +
+        esc(pp.detail || "") + "</span></span></li>";
+    }).join("") + "</ul>";
+  html += '<ul class="caveats">' + (d.caveats || []).map(function (c) {
+    return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+  body.innerHTML = html;
+}
+function loadPlayer() {
+  var id = $("player").value || null;
+  playerState.id = id;
+  syncURL();
+  if (!id || $("mode").value !== "api") {
+    playerState.data = null; renderPlayer();
+    if (currentReport) renderGames(currentReport);
+    return;
+  }
+  var team = $("team").value || "LAL";
+  var days = Number($("days").value) || 14;
+  var from = $("from").value;
+  var url = API_BASE + "/v1/teams/" + team + "/players/" +
+    encodeURIComponent(id) + "/road-trip?days=" + days +
+    (from ? "&from=" + from : "");
+  $("player-section").hidden = false;
+  $("player-body").innerHTML = "<p>Loading player…</p>";
+  startLoader("Fetching player appearances");
+  fetchTimeout(url).then(function (resp) {
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.json();
+  }).then(function (j) {
+    stopLoader();
+    playerState.data = RoadTripAdapter.shapePlayerPayload(j);
+    renderPlayer();
+    if (currentReport) renderGames(currentReport);
+  }).catch(function (e) {
+    stopLoader();
+    playerState.data = null;
+    $("player-section").hidden = false;
+    $("player-heading").textContent = "Player";
+    $("player-body").innerHTML = "<p>Player data could not be loaded (" +
+      esc(e.message) + "). The team report above is unaffected.</p>";
+    $("player-th").hidden = true;
+    if (currentReport) renderGames(currentReport);
+  });
+}
+function loadRoster(keepId) {
+  var sel = $("player");
+  if ($("mode").value !== "api") {
+    sel.disabled = true;
+    sel.innerHTML = '<option value="">Team only</option>';
+    playerState.data = null; renderPlayer();
+    return;
+  }
+  var team = $("team").value || "LAL";
+  if (playerState.rosterTeam === team && sel.options.length > 1) {
+    if (keepId) sel.value = keepId;
+    return;
+  }
+  sel.disabled = true;
+  sel.innerHTML = '<option value="">Loading players…</option>';
+  startLoader("Loading the player list");
+  fetchTimeout(API_BASE + "/v1/teams/" + team + "/players").then(function (resp) {
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.json();
+  }).then(function (j) {
+    stopLoader();
+    var rows = RoadTripAdapter.shapeRosterPayload(j);
+    playerState.rosterTeam = team;
+    sel.innerHTML = '<option value="">Team only</option>' +
+      rows.map(function (r) {
+        return '<option value="' + esc(r.player_id) + '">' +
+          esc(r.player) + " (" + r.games_played_season + " gp)</option>";
+      }).join("");
+    sel.disabled = false;
+    if (keepId) {
+      sel.value = keepId;
+      if (sel.value !== keepId) {
+        urlProblems.push("Player '" + keepId + "' has not appeared for " +
+          team + " this season; showing the team report.");
+        sel.value = "";
+      }
+    }
+    loadPlayer();
+  }).catch(function (e) {
+    stopLoader();
+    playerState.rosterTeam = null;
+    sel.innerHTML = '<option value="">Players unavailable</option>';
+    sel.disabled = true;
+    $("player-section").hidden = false;
+    $("player-heading").textContent = "Player";
+    $("player-body").innerHTML = "<p>The player list could not be loaded (" +
+      esc(e.message) + "), so the picker is disabled. " +
+      "The team report above is unaffected.</p>";
+  });
+}
+/* Before/after: glance summaries for the adjacent same-length
+ * windows. Two calls, cached per team+window in-page. */
+var adjacentCache = {};
+function loadAdjacent(r) {
+  var body = $("adjacent-body");
+  if (r.is_sample) {
+    body.innerHTML = "<p>Not available for sample data.</p>"; return;
+  }
+  var team = r.team.tricode, days = r.window.days;
+  var w = RoadTripAdapter.adjacentWindows(r.window.start_date, days);
+  var key = team + "|" + r.window.start_date + "|" + days;
+  function row(label, win, s, current) {
+    function v(x, fmt) { return x == null ? "—" : fmt(x); }
+    return '<tr' + (current ? ' class="current"' : "") + "><td>" + label +
+      "</td><td>" + fmtShort(win.from) + " – " + fmtShort(win.to) +
+      '</td><td class="num">' + v(s && s.total_travel_km,
+        function (x) { return num(x) + " km"; }) +
+      '</td><td class="num">' + v(s && s.games_count, String) +
+      '</td><td class="num">' + v(s && s.back_to_backs_count, String) +
+      '</td><td class="num">' + v(s && s.min_rest_days, String) +
+      "</td></tr>";
+  }
+  function show(prev, next) {
+    body.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
+      "<th>Window</th><th>Dates</th><th class=\"num\">Travel</th>" +
+      "<th class=\"num\">Games</th><th class=\"num\">Back-to-backs</th>" +
+      "<th class=\"num\">Min rest</th></tr></thead><tbody>" +
+      row("Previous " + days + " days", w.previous, prev, false) +
+      row("This window", w.current, {
+        total_travel_km: r.summary.total_travel_km,
+        games_count: r.summary.games_count,
+        back_to_backs_count: r.summary.back_to_backs_count,
+        min_rest_days: r.summary.min_rest_days
+      }, true) +
+      row("Next " + days + " days", w.next, next, false) +
+      "</tbody></table></div>";
+  }
+  if (adjacentCache[key]) {
+    show(adjacentCache[key].prev, adjacentCache[key].next); return;
+  }
+  var adjStart = Date.now();
+  body.innerHTML = "<p>Loading adjacent windows…</p>";
+  var adjTimer = setInterval(function () {
+    body.innerHTML = "<p>Loading adjacent windows… " +
+      Math.floor((Date.now() - adjStart) / 1000) + "s</p>";
+  }, 500);
+  function glance(from) {
+    return fetchTimeout(API_BASE + "/v1/teams/" + team +
+      "/road-trip/glance?from=" + from + "&days=" + days)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      }).then(function (j) { return (j.data || {}).summary || null; })
+      .catch(function () { return null; });
+  }
+  Promise.all([glance(w.previous.from), glance(w.next.from)])
+    .then(function (res) {
+      clearInterval(adjTimer);
+      adjacentCache[key] = { prev: res[0], next: res[1] };
+      show(res[0], res[1]);
+      if (!res[0] || !res[1])
+        body.innerHTML += "<p>A dash means that window could not be " +
+          "loaded or a leg is unknown; nothing is guessed.</p>";
+    });
+}
+
 /* League context: one glance summary per team (the lightest truthful
  * route; /v1/schedule/density is a whole season of rows). Fetched
  * only on demand, cached per window in-page, concurrency limited. */
@@ -833,21 +1174,29 @@ function loadLeague() {
   }
   if (leagueCache[key]) { show(leagueCache[key]); return; }
   body.innerHTML = "<p>Loading league context (30 teams)…</p>";
+  startLoader("League context — 0 of 30 teams");
   var rows = [], idx = 0, failed = [];
   function worker() {
     if (idx >= TEAMS.length) return Promise.resolve();
     var team = TEAMS[idx++];
     var url = API_BASE + "/v1/teams/" + team +
       "/road-trip/glance?from=" + from + "&days=" + days;
-    return fetch(url).then(function (resp) {
+    return fetchTimeout(url).then(function (resp) {
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       return resp.json();
     }).then(function (j) {
       rows.push({ team: team, summary: (j.data || {}).summary || {} });
-    }).catch(function () { failed.push(team); }).then(worker);
+    }).catch(function () { failed.push(team); }).then(function () {
+      var done = rows.length + failed.length;
+      updateLoader("League context — " + done + " of 30 teams",
+                   done / TEAMS.length);
+      body.innerHTML = "<p>Loading league context — " + done +
+        " of 30 teams…</p>";
+    }).then(worker);
   }
   Promise.all([worker(), worker(), worker(), worker(), worker(), worker()])
     .then(function () {
+      stopLoader();
       if (failed.length === TEAMS.length) {
         body.innerHTML = "<p>League context could not be loaded " +
           "(all 30 calls failed — the browser may be blocking the " +
@@ -881,6 +1230,7 @@ TEAMS.forEach(function (tc) {
 function syncURL() {
   var s = { team: $("team").value || "LAL", from: $("from").value || null,
     days: Number($("days").value) || 14, mode: $("mode").value,
+    player: $("player").value || null,
     data: $("data-url").value.trim() || null };
   try {
     history.replaceState(null, "",
@@ -897,12 +1247,18 @@ function load() {
     var url = API_BASE + "/v1/teams/" + team + "/road-trip?days=" + days +
       (from ? "&from=" + from : "");
     $("report-title").textContent = "Loading " + team + "…";
-    fetch(url).then(function (resp) {
+    startLoader("Waking the API");
+    fetchTimeout(url).then(function (resp) {
+      updateLoader("Fetching the schedule");
       if (!resp.ok) throw new Error("API fetch failed: HTTP " + resp.status);
       return resp.text();
     }).then(function (text) {
+      updateLoader("Rendering the report", 0.97);
       render(RoadTripAdapter.buildReport(text, configFromUI(false)));
+      stopLoader();
+      loadRoster(playerState.id);
     }).catch(function (e) {
+      stopLoader();
       /* If the browser blocks the fetch (CORS) and an embedded
        * snapshot of the real payload is present, show it clearly
        * labelled with its fetch time — never sample data, never
@@ -962,6 +1318,8 @@ $("mode").addEventListener("change", function () {
 $("file").addEventListener("change", load);
 $("load").addEventListener("click", load);
 $("team").addEventListener("change", function () {
+  playerState.id = null; playerState.data = null;
+  playerState.rosterTeam = null; renderPlayer();
   if ($("mode").value === "api" || $("mode").value === "sample") load();
   else syncURL();
 });
@@ -972,6 +1330,7 @@ $("team").addEventListener("change", function () {
   });
 });
 $("league-load").addEventListener("click", loadLeague);
+$("player").addEventListener("change", loadPlayer);
 
 /* Shareable URL state: ?team=BOS&from=2027-01-05&days=21
  * (plus mode/data for sample/file/url). Invalid values fall back
@@ -990,6 +1349,7 @@ $("league-load").addEventListener("click", loadLeague);
   }
   $("days").value = s.days;
   $("mode").value = s.mode;
+  playerState.id = s.player || null;
   $("file").hidden = s.mode !== "file";
   $("data-url").hidden = s.mode !== "url";
   if (s.data) $("data-url").value = s.data;
