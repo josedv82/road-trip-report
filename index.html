@@ -936,7 +936,13 @@ function renderPlayer() {
       '</div><div class="l">' + label + '</div><div class="d">' +
       note + "</div></div>";
   }
-  var html = '<div class="summary player-strip">' +
+  var futureNote = (s.games_played === 0 && d.logs_through)
+    ? "<p><strong>No appearances recorded in this window yet.</strong> " +
+      "The window is ahead of the game logs (through " +
+      fmtDate(d.logs_through, true) + "), so played, minutes and " +
+      "player travel fill in as games are played. Pick an earlier " +
+      "window to see his recorded load.</p>" : "";
+  var html = futureNote + '<div class="summary player-strip">' +
     stat(s.games_played + " <small>of " + s.team_games + "</small>",
          "Games played", "Appearances in this window") +
     stat(s.minutes_total == null ? "—" : num(s.minutes_total) +
