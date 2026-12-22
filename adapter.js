@@ -482,7 +482,7 @@
       warnings.push("provenance.source_snapshot_id is null in this " +
         "payload — the API is not stamping a snapshot id yet.");
     if (!Array.isArray(payload.games) || !payload.games.length)
-      errors.push("Contract C games array is empty.");
+      errors.push("No games in this window. It may fall in the off-season or before the schedule starts — try a date inside the season (roughly October to April).");
     /* Live /v1 games carry no venue coordinates; legs carry
      * to_lat/to_lon keyed by arrive_for_game_id. Join truthfully;
      * a game with no leg keeps null coordinates. */
