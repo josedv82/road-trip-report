@@ -256,6 +256,14 @@
   details.fold>summary::after{content:"+";font-size:20px;color:var(--accent);font-weight:700}
   details.fold[open]>summary::after{content:"–"}
   .fold-body{padding:0 20px 20px}
+  table.games{table-layout:fixed}
+  table.games th:nth-child(1){width:9%} table.games th:nth-child(2){width:17%}
+  table.games th:nth-child(3){width:11%} table.games th:nth-child(4){width:9%}
+  table.games th:nth-child(5){width:12%} table.games th:nth-child(6){width:10%}
+  table.games th:nth-child(7){width:13%} table.games th:nth-child(8){width:13%}
+  table.games th:nth-child(9){width:18%}
+  table.games td{overflow-wrap:break-word}
+  table.games td:first-child{white-space:nowrap}
   .fixture b{font-weight:700}
   .fixture .where{display:block;font-size:12px;color:var(--muted)}
   .flags{font-size:12px;color:var(--muted)}
@@ -444,8 +452,8 @@
     </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261222d"></script>
-<script src="sample-data.js?v=20261222d"></script>
+<script src="adapter.js?v=20261222e"></script>
+<script src="sample-data.js?v=20261222e"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -564,7 +572,9 @@ function render(r) {
       "); partial sums are not shown";
   } else {
     $("kpi-travel").innerHTML = num(s.total_travel_km) + " <small>km</small>";
-    $("kpi-travel-note").textContent = num(s.total_travel_mi) + " mi, venue to venue";
+    $("kpi-travel-note").textContent = num(s.total_travel_mi) + " mi, venue to venue" +
+      (s.total_travel_incomplete ? " · known legs only, " +
+        (s.total_travel_missing_legs || "?") + " leg(s) unknown" : "");
   }
   statState("kpi-travel", "");
   if (s.net_tz_shift_hours === null) {
@@ -573,9 +583,10 @@ function render(r) {
   } else {
     $("kpi-tz").innerHTML = (s.net_tz_shift_hours > 0 ? "+" : "") +
       s.net_tz_shift_hours + " <small>h</small>";
-    $("kpi-tz-note").textContent = s.net_tz_shift_hours > 0
+    $("kpi-tz-note").textContent = (s.net_tz_shift_hours > 0
       ? "Net eastward — the harder direction"
-      : s.net_tz_shift_hours < 0 ? "Net westward" : "No net shift";
+      : s.net_tz_shift_hours < 0 ? "Net westward" : "No net shift") +
+      (s.net_tz_shift_incomplete ? " · known legs only" : "");
   }
   statState("kpi-tz", s.net_tz_shift_hours >= 3 ? "warn" : "");
   $("kpi-b2b").textContent = s.back_to_backs_count;
@@ -766,12 +777,20 @@ function restIcon(g) {
  * game in a window has no inbound leg — and never for neutral
  * sites, where the venue is not either team's arena. */
 var VENUE_COORDS = {ATL:[33.7573,-84.3963],BOS:[42.3662,-71.0621],BKN:[40.6826,-73.9754],CHA:[35.2251,-80.8392],CHI:[41.8807,-87.6742],CLE:[41.4965,-81.6882],DAL:[32.7905,-96.8103],DEN:[39.7487,-105.0077],DET:[42.3411,-83.0553],GSW:[37.7680,-122.3877],HOU:[29.7508,-95.3621],IND:[39.7640,-86.1555],LAC:[33.9450,-118.3430],LAL:[34.0430,-118.2673],MEM:[35.1382,-90.0505],MIA:[25.7814,-80.1870],MIL:[43.0451,-87.9172],MIN:[44.9795,-93.2760],NOP:[29.9490,-90.0821],NYK:[40.7505,-73.9934],OKC:[35.4634,-97.5151],ORL:[28.5392,-81.3839],PHI:[39.9012,-75.1720],PHX:[33.4457,-112.0712],POR:[45.5316,-122.6668],SAC:[38.5802,-121.4997],SAS:[29.4270,-98.4375],TOR:[43.6435,-79.3791],UTA:[40.7683,-111.9011],WAS:[38.8981,-77.0209]};
+var NEUTRAL_COORDS = {"Mexico City":[19.4956,-99.1753],"Paris":[48.8386,2.3786],
+  "London":[51.5030,0.0032],"Berlin":[52.5050,13.4435],"Abu Dhabi":[24.4570,54.6050],
+  "Las Vegas":[36.1029,-115.1784],"Honolulu":[21.2933,-157.8185],
+  "Vancouver":[49.2778,-123.1088],"Montreal":[45.4961,-73.5693],
+  "Tokyo":[35.8950,139.6300]};
 function gameCoords(g, teamTri) {
-  if (g.latitude !== null && g.latitude !== undefined &&
-      g.longitude !== null && g.longitude !== undefined) {
+  if (typeof g.latitude === "number" && isFinite(g.latitude) &&
+      typeof g.longitude === "number" && isFinite(g.longitude)) {
     return {latitude: g.latitude, longitude: g.longitude};
   }
-  if (g.is_neutral_site) return null;
+  if (g.is_neutral_site) {
+    var nc = NEUTRAL_COORDS[g.city];
+    return nc ? {latitude: nc[0], longitude: nc[1]} : null;
+  }
   var tri = g.location === "Home" ? teamTri : g.opponent_tricode;
   var c = VENUE_COORDS[tri];
   return c ? {latitude: c[0], longitude: c[1]} : null;
@@ -839,7 +858,7 @@ function renderRoute(r) {
     return [Math.max(lo, clampLo), Math.min(hi, clampHi)];
   }
   var lonF = expand(minLon, maxLon, 24, -129, -51);
-  var latF = expand(minLat, maxLat, 13, 20, 56);
+  var latF = expand(minLat, maxLat, 13, 14, 56);
   minLon = lonF[0]; maxLon = lonF[1]; minLat = latF[0]; maxLat = latF[1];
   /* Equirectangular with longitude scaled by cos(mid-latitude),
    * fitted into the frame without distortion. */
@@ -1070,12 +1089,15 @@ function loadAdjacent(r) {
           (s && s.total_travel_km != null
             ? Math.max(s.total_travel_km / maxKm * 100, 2) : 0) + '%"></i></span>' +
         '<span class="ba-val">' +
-          (s && s.total_travel_km != null ? num(s.total_travel_km) + " km" : "—") +
+          (s && s.games_count > 0 && s.total_travel_km != null
+            ? num(s.total_travel_km) + " km" : "—") +
         "</span></div>" +
         '<div class="ba-meta"><span>' +
-          (s ? s.games_count + " games" : "not loaded") + "</span><span>" +
-          (s ? s.back_to_backs_count + " back-to-backs" : "") + "</span><span>" +
-          (s && s.min_rest_days != null ? "min rest " + s.min_rest_days + "d" : "") +
+          (s ? (s.games_count ? s.games_count + " games" : "no games")
+             : "not loaded") + "</span><span>" +
+          (s && s.games_count ? s.back_to_backs_count + " back-to-backs" : "") + "</span><span>" +
+          (s && s.games_count && typeof s.min_rest_days === "number"
+            ? "min rest " + s.min_rest_days + "d" : "") +
           "</span></div>";
     }).join("") +
     ((!prev || !next)
@@ -1175,7 +1197,9 @@ function loadLeague(r) {
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         return resp.json();
       }).then(function (j) {
-        rows.push({ team: team, summary: (j.data || {}).summary || {} });
+        var sm = (j.data || {}).summary || {};
+        Object.keys(sm).forEach(function (k) { sm[k] = RoadTripAdapter.denull(sm[k]); });
+        rows.push({ team: team, summary: sm });
       }).catch(function () { failed.push(team); })
       .then(function () {
         if (currentReport === r)

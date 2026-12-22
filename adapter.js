@@ -488,6 +488,7 @@
      * a game with no leg keeps null coordinates. */
     var legByGame = {};
     (payload.legs || []).forEach(function (l) {
+      Object.keys(l).forEach(function (k) { l[k] = denull(l[k]); });
       legByGame[String(l.arrive_for_game_id)] = l;
     });
     var games = (payload.games || []).map(function (g, i) {
@@ -586,11 +587,11 @@
       var legs = games.filter(function (g) {
         return g.rest_reason !== "no_previous_game";
       });
-      var incomplete = legs.some(function (g) { return g[field] == null; });
+      var missing = legs.filter(function (g) { return g[field] == null; }).length;
       return {
-        incomplete: incomplete,
-        value: incomplete ? null : legs.reduce(function (s, g) {
-          return s + g[field];
+        incomplete: missing > 0, missing: missing,
+        value: legs.reduce(function (s, g) {
+          return s + (g[field] == null ? 0 : g[field]);
         }, 0)
       };
     }
@@ -646,9 +647,8 @@
     caveats.push("Schedule features describe external load only — not " +
       "minutes, injuries, sleep or individual response.");
     if (travel.incomplete)
-      caveats.push("Total travel is unavailable: at least one inbound " +
-        "leg in this window is missing, and a partial sum is never " +
-        "presented as complete (incomplete_window).");
+      caveats.push("Total travel is the sum of known legs only: " +
+        travel.missing + " leg(s) unknown, so the true total is higher.");
     if (games.some(function (g) {
           return g.altitude_reason === "not_in_airball_schema_yet"; }))
       caveats.push("Altitude exposure is not in this airball export; " +
@@ -673,17 +673,15 @@
           return g.location === "Away"; }).length,
         back_to_backs_count: games.filter(function (g) {
           return g.is_back_to_back; }).length,
-        total_travel_km: travel.value === null ? null
-          : Math.round(travel.value * 10) / 10,
-        total_travel_mi: travel.value === null ? null
-          : Math.round(travel.value * KM_TO_MI),
+        total_travel_km: Math.round(travel.value * 10) / 10,
+        total_travel_mi: Math.round(travel.value * KM_TO_MI),
         total_travel_incomplete: travel.incomplete,
-        total_travel_null_reason: travel.incomplete
-          ? "incomplete_window" : null,
+        total_travel_missing_legs: travel.missing,
+        total_travel_null_reason: null,
         net_tz_shift_hours: tz.value,
         net_tz_shift_incomplete: tz.incomplete,
-        net_tz_shift_null_reason: tz.incomplete
-          ? "incomplete_window" : null,
+        net_tz_shift_missing_legs: tz.missing,
+        net_tz_shift_null_reason: null,
         min_rest_days: (function () {
           var rests = games.map(function (g) { return g.rest_days; })
             .filter(function (v) { return v !== null && v !== undefined; });
@@ -969,7 +967,7 @@
     sleepEstimate: sleepEstimate,
     SLEEP_ASSUMPTIONS: SLEEP_ASSUMPTIONS,
     leagueRanks: leagueRanks,
-    adjacentWindows: adjacentWindows,
+    adjacentWindows: adjacentWindows, denull: denull,
     shapePlayerPayload: shapePlayerPayload,
     shapeRosterPayload: shapeRosterPayload,
     shapeBulkPlayersPayload: shapeBulkPlayersPayload,

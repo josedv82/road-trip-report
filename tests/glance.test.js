@@ -78,7 +78,7 @@ test("empty window: next_game null, no pinch points, counts zero", () => {
   assert.strictEqual(g.is_sample, false);
 });
 
-test("missing leg => total null + incomplete_window, never partial sum", () => {
+test("missing leg => known-legs total + incomplete flag", () => {
   const rows = clone(sample.rows);
   const target = rows.find(r => r.game_id_nba === "SAMPLE-003" &&
     r.team_tricode === "EXM");
@@ -86,16 +86,14 @@ test("missing leg => total null + incomplete_window, never partial sum", () => {
   target.Distance_direct_km = null;
   target["Shift (hrs)"] = null;
   const r = adapter.buildReport(rows, clone(sample.config));
-  assert.strictEqual(r.summary.total_travel_km, null);
-  assert.strictEqual(r.summary.total_travel_mi, null);
+  assert.strictEqual(typeof r.summary.total_travel_km, "number");
   assert.strictEqual(r.summary.total_travel_incomplete, true);
-  assert.strictEqual(r.summary.total_travel_null_reason, "incomplete_window");
-  assert.strictEqual(r.summary.net_tz_shift_hours, null);
+  assert.strictEqual(r.summary.total_travel_missing_legs, 1);
+  assert.strictEqual(typeof r.summary.net_tz_shift_hours, "number");
   assert.strictEqual(r.summary.net_tz_shift_incomplete, true);
-  assert.ok(r.caveats.some(c => /partial sum is never/.test(c)));
+  assert.ok(r.caveats.some(c => /known legs only/.test(c)));
   const g = glance.glanceFromReport(r);
-  assert.strictEqual(g.summary.total_travel_km, null);
-  assert.strictEqual(g.summary.total_travel_null_reason, "incomplete_window");
+  assert.strictEqual(g.summary.total_travel_km, r.summary.total_travel_km);
   assert.strictEqual(g.is_sample, true);
 });
 
