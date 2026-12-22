@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Trip Report</title>
+<!-- Icons: Lucide (house, plane, moon), ISC licence,
+     Copyright (c) Lucide Icons and Contributors. Path data embedded
+     inline below; no external requests. https://lucide.dev -->
+<meta name="description" content="Fourteen days of schedule, travel and rest for one NBA team.">
+<style>
+  :root{
+    --paper:#fbfaf7; --ink:#1a1a18; --muted:#6f6d66; --faint:#a8a59c;
+    --rule:#d8d5cc; --rule-dark:#1a1a18; --accent:#a63d1f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+  .wrap{max-width:980px;margin:0 auto;padding:40px 28px 72px}
+  @media(max-width:640px){.wrap{padding:24px 18px 56px}}
+
+  /* Masthead */
+  .masthead{border-top:3px solid var(--rule-dark);padding-top:14px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .masthead .doc{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  .masthead .src{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;
+     font-size:clamp(34px,6vw,54px);line-height:1.05;margin:26px 0 0;letter-spacing:-.01em}
+  h1 .tri{color:var(--accent)}
+  .window-line{margin:12px 0 0;font-size:15px;color:var(--muted)}
+  .window-line strong{color:var(--ink);font-weight:600}
+
+  /* Controls: quiet, document-like */
+  .controls{display:flex;gap:22px;flex-wrap:wrap;align-items:end;
+    margin:28px 0 0;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .controls label{display:flex;flex-direction:column;gap:3px;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .controls select,.controls input{font:inherit;font-size:14px;color:var(--ink);
+    background:transparent;border:none;border-bottom:1px solid var(--faint);
+    border-radius:0;padding:2px 0}
+  .controls select:focus,.controls input:focus{outline:none;border-bottom-color:var(--accent)}
+  .controls button{font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+    background:none;border:none;border-bottom:2px solid var(--ink);padding:2px 0;cursor:pointer;color:var(--ink)}
+  .controls button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .controls .spacer{flex:1}
+
+  .notice{margin:22px 0 0;padding:12px 0 12px 16px;border-left:2px solid var(--accent);
+    font-size:14px;color:var(--ink)}
+  .notice strong{font-weight:600}
+  .notice ul{margin:6px 0 0;padding-left:18px}
+  .notice.error{border-left-color:var(--ink);white-space:pre-wrap}
+
+  /* Summary strip */
+  .summary{display:grid;grid-template-columns:repeat(6,1fr);margin:36px 0 0;
+    border-top:1px solid var(--rule-dark);border-bottom:1px solid var(--rule)}
+  .stat{padding:16px 14px 18px 0}
+  .stat + .stat{border-left:1px solid var(--rule);padding-left:14px}
+  .stat .n{font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.1;white-space:nowrap}
+  .stat .n small{font-size:14px;color:var(--muted)}
+  .stat .l{margin-top:5px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .stat .d{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.4}
+  @media(max-width:820px){.summary{grid-template-columns:repeat(3,1fr)}
+    .stat:nth-child(4){border-left:none;padding-left:0}
+    .stat:nth-child(n+4){border-top:1px solid var(--rule)}}
+  @media(max-width:460px){.summary{grid-template-columns:repeat(2,1fr)}
+    .stat:nth-child(odd){border-left:none;padding-left:0}
+    .stat:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+  section{margin-top:44px}
+  h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;
+     margin:0;padding-bottom:8px;border-bottom:1px solid var(--rule-dark)}
+  .section-note{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:68ch}
+
+  /* Route */
+  .route-wrap{margin-top:8px}
+  svg{width:100%;height:auto;display:block}
+  .map-land{fill:#efede3;stroke:#c4c0b0;stroke-width:1}
+  .map-state{fill:none;stroke:#ddd9ca;stroke-width:.7}
+  .map-grat{stroke:#e7e4da;stroke-width:1}
+  .route-line{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linejoin:round}
+  .leg-label{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+  .stop-city,.stop-sub,.stop-num{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+  .ic{width:16px;height:16px;vertical-align:-3px;flex:none}
+  .ic-home{color:var(--ink)} .ic-away{color:var(--muted)}
+  .ic-rest{color:var(--muted)} .ic-b2b{color:var(--accent)}
+  .icon-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;
+    font-size:12px;color:var(--muted)}
+  .icon-legend span{display:inline-flex;align-items:center;gap:6px}
+  .fixture .ic{margin-right:6px}
+  .rest-cell .ic{margin-right:5px}
+  .rest-zero{color:var(--accent);font-weight:700}
+  .day .mark .ic{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+  .stop-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+  .stop-dot.home{fill:var(--ink)}
+  .stop-num{font-size:10px;font-weight:700;fill:var(--accent)}
+  .stop-city{font-size:13px;font-weight:600;fill:var(--ink)}
+  .stop-sub{font-size:11px;fill:var(--muted)}
+  .leg-label{font-size:11px;fill:var(--muted)}
+  .route-legend{font-size:12px;color:var(--muted);margin-top:4px}
+  .route-legend b{color:var(--ink);font-weight:600}
+
+  /* Pinch points */
+  .pinch{list-style:none;margin:0;padding:0}
+  .pinch li{display:grid;grid-template-columns:104px 1fr;gap:18px;
+    padding:12px 0;border-bottom:1px solid var(--rule)}
+  .pinch .when{font-size:13px;color:var(--muted);white-space:nowrap;padding-top:1px}
+  .pinch .what{font-size:15px}
+  .pinch .what b{font-weight:600}
+  .pinch .what span{color:var(--muted)}
+  @media(max-width:540px){.pinch li{grid-template-columns:1fr;gap:2px}}
+  .none{padding:12px 0;border-bottom:1px solid var(--rule);color:var(--muted)}
+
+  /* Timeline ruler */
+  .timeline{display:grid;margin-top:18px;border-top:1px solid var(--rule-dark)}
+  .day{padding:8px 2px 0;border-left:1px solid var(--rule);min-height:58px;position:relative}
+  .day:first-child{border-left:none}
+  .day .dow{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .day .dom{font-size:13px;color:var(--muted)}
+  .day .mark{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em}
+  .day.game .dom{color:var(--ink);font-weight:600}
+  .day.game .mark{color:var(--accent)}
+  .day.game::before{content:"";position:absolute;top:-1px;left:0;right:0;height:3px;background:var(--accent)}
+  @media(max-width:640px){.day .mark{font-size:9px}.day{min-height:50px}}
+
+  /* Table */
+  .table-scroll{overflow-x:auto;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+  th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+     font-weight:600;text-align:left;padding:10px 12px 8px 0;border-bottom:1px solid var(--rule-dark);white-space:nowrap}
+  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;white-space:nowrap}
+  td.num,th.num{text-align:right;padding-right:18px}
+  .fixture b{font-weight:600}
+  .fixture .where{display:block;font-size:12px;color:var(--muted)}
+  .neg{color:var(--accent);font-weight:600}
+  .flags{font-size:12px;color:var(--muted);white-space:normal;min-width:110px}
+  .flags .f{color:var(--accent);font-weight:600}
+  .unknown{color:var(--faint)}
+
+  footer{margin-top:56px;border-top:3px solid var(--rule-dark);padding-top:16px;
+    font-size:13px;color:var(--muted)}
+  footer h2{border-bottom:none;padding-bottom:0;color:var(--ink)}
+  footer ul{margin:10px 0 0;padding-left:18px;max-width:76ch}
+  footer li{margin:4px 0}
+  footer p{margin:12px 0 0;max-width:76ch}
+  footer .colophon{margin-top:20px;font-size:12px}
+
+  .league{margin-top:14px;font-size:14px}
+  .league p{margin:0 0 8px;color:var(--muted);max-width:76ch}
+  .league table{min-width:0}
+  .league td:first-child{font-weight:600}
+  .cum-wrap{margin-top:10px}
+  .cum-line{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
+  .cum-dot{fill:var(--accent)}
+  .cum-axis{stroke:var(--rule);stroke-width:1}
+  .cum-label{font-size:11px;fill:var(--muted)}
+  .sleep-late{color:var(--accent);font-weight:600}
+  .route-line-east{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
+  .route-line-west{fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.55;stroke-linejoin:round}
+  @media print{
+    @page{margin:12mm}
+    body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}
+    .controls,.no-print{display:none!important}
+    section{break-inside:avoid;margin-top:26px}
+    h1{font-size:32px}.summary{margin-top:20px}
+    .stat .n{font-size:22px}table{min-width:0;font-size:11px}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <span class="doc">Road Trip Report</span>
+    <span class="src">airball / airball_api</span>
+  </div>
+
+  <h1 id="headline">Schedule, travel and rest</h1>
+  <p class="window-line" id="report-title"></p>
+
+  <div class="controls">
+    <label>Team <select id="team"></select></label>
+    <label>From <input type="date" id="from"></label>
+    <label>Window
+      <select id="days">
+        <option value="7">7 days</option>
+        <option value="14" selected>14 days</option>
+        <option value="21">21 days</option>
+        <option value="31">31 days</option>
+      </select>
+    </label>
+    <label>Source
+      <select id="mode">
+        <option value="api" selected>Live API</option>
+        <option value="sample">Sample</option>
+        <option value="file">File</option>
+        <option value="url">URL</option>
+      </select>
+    </label>
+    <input type="file" id="file" accept=".json,.csv" hidden>
+    <input type="text" id="data-url" placeholder="https://…/road-trip.json" size="26" hidden>
+    <button type="button" id="load">Load</button>
+    <span class="spacer"></span>
+    <button type="button" onclick="window.print()">Print</button>
+  </div>
+
+  <div id="banner"></div>
+  <div id="error"></div>
+
+  <div id="report" hidden>
+    <div class="summary" aria-label="Window summary">
+      <div class="stat"><div class="n" id="kpi-games">–</div><div class="l">Games</div><div class="d" id="kpi-games-note"></div></div>
+      <div class="stat"><div class="n" id="kpi-travel">–</div><div class="l">Travel</div><div class="d" id="kpi-travel-note">Venue to venue, inbound legs</div></div>
+      <div class="stat"><div class="n" id="kpi-tz">–</div><div class="l">Net time-zone shift</div><div class="d" id="kpi-tz-note">Signed hours at tip-off</div></div>
+      <div class="stat"><div class="n" id="kpi-b2b">–</div><div class="l">Back-to-backs</div><div class="d">Games on consecutive days</div></div>
+      <div class="stat"><div class="n" id="kpi-rest">–</div><div class="l">Worst rest disadvantage</div><div class="d">Days vs opponent, one game</div></div>
+      <div class="stat"><div class="n" id="kpi-recovery">–</div><div class="l">Non-game days</div><div class="d">In the window</div></div>
+    </div>
+
+    <section>
+      <h2>League context</h2>
+      <div class="league" id="league">
+        <p>How this stretch compares with the other 29 teams over the
+        same window. Loaded on demand: one summary call per team.</p>
+        <button type="button" id="league-load" class="no-print"
+          style="font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:none;border:none;border-bottom:2px solid var(--ink);padding:2px 0;cursor:pointer">Load league context</button>
+        <div id="league-body"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Route</h2>
+      <div class="route-wrap">
+        <svg id="route" viewBox="0 0 920 460" role="img" aria-label="Map of the route through game venues in order"></svg>
+      </div>
+      <p class="route-legend"><b>●</b> home stop &nbsp; <b>○</b> away stop &nbsp;·&nbsp; stops numbered in order; leg distances in km, with the time-zone shift where it changes. Eastward legs are drawn heavier than westward. A triangle marks a high-altitude stop (1,500 m+); elevation shown where known. Outlines: Natural Earth 1:110m (public domain), simplified and embedded; positions from venue coordinates on a simple equirectangular projection. A load picture, not a navigational map.</p>
+    </section>
+
+    <section>
+      <h2>Cumulative travel</h2>
+      <div class="cum-wrap">
+        <svg id="cumulative" viewBox="0 0 920 220" role="img" aria-label="Cumulative travel kilometres across the window"></svg>
+      </div>
+      <p class="route-legend">Inbound leg kilometres accumulated game by game. A steep step is a long leg; a flat run is a home stand. Gaps where a leg is unknown break the line rather than guessing.</p>
+    </section>
+
+    <section>
+      <h2>Pinch points</h2>
+      <div id="flags"></div>
+    </section>
+
+    <section>
+      <h2>Window</h2>
+      <div class="timeline" id="timeline" aria-label="Window timeline"></div>
+    </section>
+
+    <section>
+      <h2>Game by game</h2>
+      <p class="section-note">Rest advantage is this team's rest days minus the opponent's entering the game; negative means less rested. Density counts games in the prior 7 and 14 days including this one. A dash means the value is not known; it is never guessed. Earliest sleep is an estimate: tip-off plus a 2.5-hour game and 1 hour postgame; when the team flies on to the next venue, add the leg at 750 km/h plus 45 minutes ground time, shown in the destination's local time. It is the earliest realistic time, not a plan.</p>
+      <p class="icon-legend" id="icon-legend"></p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Fixture</th><th class="num">Travel in</th><th class="num">TZ shift</th>
+          <th class="num">Rest, us / opp</th><th class="num">Rest advantage</th>
+          <th class="num">Density 7d / 14d</th><th class="num">Earliest sleep (est.)</th><th>Notes</th>
+        </tr></thead>
+        <tbody id="games-body"></tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <h2>Notes and provenance</h2>
+    <ul id="caveats"></ul>
+    <p id="provenance"></p>
+    <p class="colophon">Schedule and load only. Distances are venue-to-venue great-circle, a load proxy rather than a flight path. Features computed by the airball R package and served by airball_api; this page presents them and computes no schedule logic of its own.</p>
+  </footer>
+</div>
+<script src="adapter.js"></script>
+<script src="sample-data.js"></script>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var urlProblems = [];
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+var TEAM_NAMES = {ATL:"Atlanta Hawks",BOS:"Boston Celtics",BKN:"Brooklyn Nets",
+  CHA:"Charlotte Hornets",CHI:"Chicago Bulls",CLE:"Cleveland Cavaliers",
+  DAL:"Dallas Mavericks",DEN:"Denver Nuggets",DET:"Detroit Pistons",
+  GSW:"Golden State Warriors",HOU:"Houston Rockets",IND:"Indiana Pacers",
+  LAC:"LA Clippers",LAL:"Los Angeles Lakers",MEM:"Memphis Grizzlies",
+  MIA:"Miami Heat",MIL:"Milwaukee Bucks",MIN:"Minnesota Timberwolves",
+  NOP:"New Orleans Pelicans",NYK:"New York Knicks",OKC:"Oklahoma City Thunder",
+  ORL:"Orlando Magic",PHI:"Philadelphia 76ers",PHX:"Phoenix Suns",
+  POR:"Portland Trail Blazers",SAC:"Sacramento Kings",SAS:"San Antonio Spurs",
+  TOR:"Toronto Raptors",UTA:"Utah Jazz",WAS:"Washington Wizards"};
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DOWS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function fmtDate(iso, withYear) {
+  if (!iso) return "—";
+  var p = iso.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  return DOWS[d.getUTCDay()] + " " + (+p[2]) + " " + MONTHS[+p[1] - 1] +
+    (withYear ? " " + p[0] : "");
+}
+function fmtShort(iso) {
+  if (!iso) return "—";
+  var p = iso.split("-");
+  return (+p[2]) + " " + MONTHS[+p[1] - 1];
+}
+function num(n) { return Math.round(n).toLocaleString("en-US"); }
+function showError(err) {
+  $("report").hidden = true;
+  $("error").innerHTML = '<div class="notice error" role="alert">' +
+    "<strong>Data failed validation — nothing rendered.</strong>\n" +
+    esc(err && err.message ? err.message : err) +
+    "\nFix the export and reload. Sample data is never substituted silently.</div>";
+}
+var PINCH_LABELS = {
+  back_to_back:"Back-to-back", three_in_four:"Three in four nights",
+  four_in_six:"Four in six nights",
+  rest_disadvantage_2plus:"Rest disadvantage of 2+ days",
+  eastward_shift_2plus:"Eastward shift of 2+ hours",
+  westward_shift_2plus:"Westward shift of 2+ hours",
+  long_haul_leg_2500km_plus:"Long inbound leg (2,500 km+)",
+  high_altitude:"High-altitude venue"
+};
+function render(r) {
+  $("error").innerHTML = "";
+  $("report").hidden = false;
+  $("banner").innerHTML = (typeof urlProblems !== "undefined" && urlProblems.length
+    ? '<div class="notice" role="note"><strong>Link adjusted.</strong> ' +
+      esc(urlProblems.join(" ")) + "</div>" : "") + (r.is_sample
+    ? '<div class="notice" role="note"><strong>Sample data.</strong> ' +
+      "The team, fixtures, distances and rest values below are fictionalised. " +
+      "They are not a real NBA schedule.</div>"
+    : (r.warnings.length
+      ? '<div class="notice" role="note"><strong>Data warnings.</strong><ul>' +
+        r.warnings.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") +
+        "</ul></div>" : ""));
+  var tri = r.team.tricode;
+  $("headline").innerHTML = esc(TEAM_NAMES[tri] || r.team.name || tri) +
+    ' <span class="tri">' + esc(tri) + "</span>";
+  document.title = (TEAM_NAMES[tri] || tri) + " — Road Trip Report";
+  $("report-title").innerHTML = "<strong>" + fmtDate(r.window.start_date, true) +
+    " to " + fmtDate(r.window.end_date, true) + "</strong> · " +
+    r.window.days + " days" + (r.is_sample ? " · sample" : "");
+  var s = r.summary;
+  $("kpi-games").textContent = s.games_count;
+  $("kpi-games-note").textContent = (s.home_games != null && s.away_games != null)
+    ? s.home_games + " home, " + s.away_games + " away" : "";
+  /* Null totals mean a leg is missing (incomplete_window): show
+   * unavailable, never a partial sum, NaN, or 0. */
+  if (s.total_travel_km === null) {
+    $("kpi-travel").textContent = "—";
+    $("kpi-travel-note").textContent = "Inbound leg missing (" +
+      (s.total_travel_null_reason || "incomplete_window") +
+      "); partial sums are not shown";
+  } else {
+    $("kpi-travel").innerHTML = num(s.total_travel_km) + " <small>km</small>";
+    $("kpi-travel-note").textContent = num(s.total_travel_mi) +
+      " mi, venue to venue";
+  }
+  if (s.net_tz_shift_hours === null) {
+    $("kpi-tz").textContent = "—";
+    $("kpi-tz-note").textContent = "Inbound leg missing (" +
+      (s.net_tz_shift_null_reason || "incomplete_window") +
+      "); partial sums are not shown";
+  } else {
+    $("kpi-tz").innerHTML = (s.net_tz_shift_hours > 0 ? "+" : "") +
+      s.net_tz_shift_hours + " <small>h</small>";
+    $("kpi-tz-note").textContent = "Signed hours at tip-off";
+  }
+  $("kpi-b2b").textContent = s.back_to_backs_count;
+  $("kpi-rest").innerHTML = s.worst_rest_advantage_days === null
+    ? "—" : s.worst_rest_advantage_days + " <small>days</small>";
+  $("kpi-recovery").textContent = s.non_game_days;
+
+  renderLeagueReset(r);
+  renderRoute(r);
+  renderCumulative(r);
+  renderPinch(r);
+  renderTimeline(r);
+  renderGames(r);
+
+  $("caveats").innerHTML = r.caveats.map(function (c) {
+    return "<li>" + esc(c) + "</li>"; }).join("");
+  var p = r.provenance || {};
+  var provBits = Object.keys(p).filter(function (k) {
+    return p[k] !== null && p[k] !== undefined && p[k] !== "";
+  }).map(function (k) { return k.replace(/_/g, " ") + ": " + p[k]; });
+  $("provenance").textContent = provBits.length
+    ? "Provenance — " + provBits.join(" · ") + " · adapter " + r.schema_version + "."
+    : "Provenance not supplied with this export; treat the numbers as unverified.";
+}
+
+
+/* Icons: Lucide house / plane / moon (ISC licence, see comment in
+ * <head>), path data embedded inline on Lucide's 24px grid with its
+ * 2px stroke, round caps and joins. House = home, plane = away,
+ * moon = rest days before the game (a single clean shape that stays
+ * legible at 13-16px, where Lucide's bed stacks too many horizontals).
+ * Back-to-back (no rest day) gets the moon in the accent colour. */
+function icon(kind, label) {
+  var paths = {
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>' +
+          '<path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    away: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    rest: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+  };
+  var cls = kind === "home" ? "ic ic-home" : kind === "away" ? "ic ic-away" : "ic ic-rest";
+  return '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round" role="img" aria-label="' +
+    esc(label) + '"><title>' + esc(label) + "</title>" + paths[kind] + "</svg>";
+}
+function restIcon(g) {
+  if (g.rest_days === null || g.rest_days === undefined) return "";
+  if (g.is_back_to_back || g.rest_days === 0) {
+    return icon("rest", "Back-to-back: no rest day before this game")
+      .replace("ic-rest", "ic-b2b");
+  }
+  return icon("rest", g.rest_days + (g.rest_days === 1 ? " rest day" : " rest days") +
+    " before this game");
+}
+/* Arena coordinates by team, from the airball venue table
+ * (venues.R, venue_table_version 2026.2-provisional). Used only
+ * when a game row carries no coordinates of its own — the first
+ * game in a window has no inbound leg — and never for neutral
+ * sites, where the venue is not either team's arena. */
+var VENUE_COORDS = {ATL:[33.7573,-84.3963],BOS:[42.3662,-71.0621],BKN:[40.6826,-73.9754],CHA:[35.2251,-80.8392],CHI:[41.8807,-87.6742],CLE:[41.4965,-81.6882],DAL:[32.7905,-96.8103],DEN:[39.7487,-105.0077],DET:[42.3411,-83.0553],GSW:[37.7680,-122.3877],HOU:[29.7508,-95.3621],IND:[39.7640,-86.1555],LAC:[33.9450,-118.3430],LAL:[34.0430,-118.2673],MEM:[35.1382,-90.0505],MIA:[25.7814,-80.1870],MIL:[43.0451,-87.9172],MIN:[44.9795,-93.2760],NOP:[29.9490,-90.0821],NYK:[40.7505,-73.9934],OKC:[35.4634,-97.5151],ORL:[28.5392,-81.3839],PHI:[39.9012,-75.1720],PHX:[33.4457,-112.0712],POR:[45.5316,-122.6668],SAC:[38.5802,-121.4997],SAS:[29.4270,-98.4375],TOR:[43.6435,-79.3791],UTA:[40.7683,-111.9011],WAS:[38.8981,-77.0209]};
+function gameCoords(g, teamTri) {
+  if (g.latitude !== null && g.latitude !== undefined &&
+      g.longitude !== null && g.longitude !== undefined) {
+    return {latitude: g.latitude, longitude: g.longitude};
+  }
+  if (g.is_neutral_site) return null;
+  var tri = g.location === "Home" ? teamTri : g.opponent_tricode;
+  var c = VENUE_COORDS[tri];
+  return c ? {latitude: c[0], longitude: c[1]} : null;
+}
+/* Simplified North America outlines, embedded so the page works
+ * offline: Natural Earth 1:110m Admin-0 (USA/Canada/Mexico) and
+ * US state boundaries, public domain, Douglas-Peucker simplified
+ * to ~0.07 degrees. Rings encoded "lon,lat lon,lat;..." */
+var MAP_LAND = "-122.84,49.00 -125.62,50.42 -127.44,50.83 -127.99,51.72 -127.85,52.33 -129.13,52.76 -129.31,53.56 -130.51,54.29 -130.54,54.80 -129.98,55.28 -130.01,55.92 -131.71,56.55 -133.36,58.41 -134.94,59.27 -135.48,59.79 -136.48,59.46 -137.45,58.91 -139.04,60.00 -140.01,60.28 -141.00,60.31 -140.99,69.71 -139.12,69.47 -137.55,68.99 -136.50,68.90 -135.63,69.32 -134.41,69.63 -132.93,69.51 -131.43,69.94 -129.79,70.19 -129.11,69.78 -128.36,70.01 -128.14,70.48 -127.45,70.38 -125.76,69.48 -124.42,70.16 -124.29,69.40 -123.06,69.56 -122.68,69.86 -121.47,69.80 -119.94,69.38 -117.60,69.01 -116.23,68.84 -115.25,68.91 -113.90,68.40 -115.30,67.90 -113.50,67.69 -110.80,67.81 -109.95,67.98 -108.88,67.38 -107.79,67.89 -108.81,68.31 -108.17,68.65 -106.15,68.80 -105.34,68.56 -104.34,68.02 -103.22,68.10 -101.45,67.65 -99.90,67.81 -98.44,67.78 -98.56,68.40 -97.67,68.58 -96.12,68.24 -96.13,67.29 -95.49,68.09 -94.69,68.06 -94.23,69.07 -95.30,69.69 -96.47,70.09 -96.39,71.19 -95.21,71.92 -93.89,71.76 -92.88,71.32 -91.52,70.19 -92.41,69.70 -90.55,69.50 -90.55,68.47 -89.22,69.26 -88.02,68.62 -88.32,67.87 -87.35,67.20 -86.31,67.92 -85.58,68.78 -85.52,69.88 -82.62,69.66 -81.28,69.16 -81.22,68.67 -81.96,68.13 -81.26,67.60 -81.39,67.11 -83.34,66.41 -84.74,66.26 -85.77,66.56 -86.07,66.06 -87.03,65.21 -87.32,64.78 -88.48,64.10 -89.91,64.03 -90.70,63.61 -90.77,62.96 -91.93,62.84 -93.16,62.02 -94.24,60.90 -94.63,60.11 -94.68,58.95 -93.22,58.78 -92.30,57.09 -90.90,57.28 -89.04,56.85 -88.04,56.47 -87.32,56.00 -86.07,55.72 -85.01,55.30 -82.27,55.15 -82.44,54.28 -82.13,53.28 -81.40,52.16 -79.91,51.21 -79.14,51.53 -78.60,52.56 -79.12,54.14 -79.83,54.67 -78.23,55.14 -77.10,55.84 -76.54,56.53 -76.62,57.20 -77.30,58.05 -78.52,58.80 -77.34,59.85 -77.77,60.76 -78.11,62.32 -77.41,62.55 -74.67,62.18 -73.84,62.44 -71.68,61.53 -71.37,61.14 -69.59,61.06 -69.62,60.22 -69.29,58.96 -68.37,58.80 -67.65,58.21 -66.20,58.77 -65.25,59.87 -64.58,60.34 -61.40,56.97 -61.80,56.34 -60.47,55.78 -59.57,55.20 -57.98,54.95 -57.33,54.63 -56.94,53.78 -56.16,53.65 -55.76,53.27 -55.68,52.15 -57.13,51.42 -58.77,51.06 -60.03,50.24 -61.72,50.08 -63.86,50.29 -66.40,50.23 -67.24,49.51 -68.51,49.07 -71.10,46.82 -70.26,46.99 -68.65,48.30 -66.55,49.13 -65.06,49.23 -64.17,48.74 -65.12,48.07 -64.47,46.24 -63.17,45.74 -61.52,45.88 -60.52,47.01 -60.45,46.28 -59.80,45.92 -61.04,45.27 -63.25,44.67 -64.25,44.27 -65.36,43.55 -66.12,43.62 -66.16,44.47 -64.43,45.29 -67.14,45.14 -67.79,45.70 -67.79,47.07 -68.23,47.35 -68.91,47.19 -69.24,47.45 -70.00,46.69 -70.31,45.91 -70.66,45.46 -71.41,45.26 -71.51,45.01 -74.87,45.00 -75.32,44.82 -76.50,44.02 -76.82,43.63 -78.72,43.63 -79.17,43.47 -79.01,43.27 -78.94,42.86 -80.25,42.37 -81.28,42.21 -82.44,41.68 -82.69,41.68 -83.03,41.83 -83.12,42.08 -82.43,42.98 -82.14,43.57 -82.55,45.35 -83.59,45.82 -83.47,45.99 -83.62,46.12 -83.89,46.12 -84.09,46.28 -84.14,46.51 -84.34,46.41 -84.60,46.44 -84.54,46.54 -84.78,46.64 -84.88,46.90 -88.38,48.30 -89.27,48.02 -90.83,48.27 -91.64,48.14 -92.61,48.45 -94.33,48.67 -94.64,48.84 -94.82,49.39 -95.16,49.38 -95.16,49.00 -120.00,49.00;-55.60,51.32 -56.80,49.81 -56.14,50.15 -55.47,49.94 -55.82,49.59 -54.94,49.31 -54.47,49.56 -53.48,49.25 -53.79,48.52 -53.09,48.69 -52.65,47.54 -53.07,46.66 -53.52,46.62 -54.18,46.81 -53.96,47.63 -54.24,47.75 -55.40,46.88 -56.00,46.92 -55.29,47.39 -56.25,47.63 -59.27,47.60 -59.42,47.90 -58.80,48.25 -59.23,48.52 -58.39,49.13 -57.36,50.72 -56.74,51.29 -55.87,51.63 -55.41,51.59;-123.51,48.51 -124.01,48.37 -125.66,48.83 -125.95,49.18 -126.85,49.53 -127.03,49.81 -128.06,49.99 -128.44,50.54 -128.36,50.77 -125.76,50.30 -124.92,49.48 -123.92,49.06;-64.52,49.87 -64.17,49.96 -62.86,49.71 -61.84,49.29 -61.81,49.11 -62.29,49.09 -63.59,49.40;-64.01,47.04 -63.66,46.55 -62.94,46.42 -62.01,46.44 -62.50,46.03 -62.87,45.97 -64.14,46.39 -64.39,46.73;-122.84,49.00 -95.16,49.00 -95.16,49.38 -94.82,49.39 -94.64,48.84 -94.33,48.67 -92.61,48.45 -91.64,48.14 -90.83,48.27 -89.27,48.02 -88.38,48.30 -84.88,46.90 -84.78,46.64 -84.54,46.54 -84.60,46.44 -84.34,46.41 -84.14,46.51 -84.09,46.28 -83.89,46.12 -83.62,46.12 -83.47,45.99 -83.59,45.82 -82.55,45.35 -82.14,43.57 -82.43,42.98 -83.12,42.08 -83.03,41.83 -82.69,41.68 -82.44,41.68 -81.28,42.21 -80.25,42.37 -78.94,42.86 -79.01,43.27 -79.17,43.47 -78.72,43.63 -76.82,43.63 -76.50,44.02 -75.32,44.82 -74.87,45.00 -71.51,45.01 -71.41,45.26 -70.66,45.46 -70.31,45.91 -70.00,46.69 -69.24,47.45 -68.91,47.19 -68.23,47.35 -67.79,47.07 -67.79,45.70 -67.14,45.14 -66.96,44.81 -68.03,44.33 -70.12,43.68 -70.81,42.87 -70.83,42.34 -70.50,41.80 -70.08,41.78 -70.19,42.15 -69.88,41.92 -69.97,41.64 -72.88,41.22 -73.71,40.93 -72.24,41.12 -71.94,40.93 -73.34,40.63 -73.98,40.63 -73.95,40.75 -74.26,40.47 -73.96,40.43 -74.18,39.71 -74.91,38.94 -74.98,39.20 -75.53,39.50 -75.32,38.96 -75.07,38.78 -75.06,38.40 -75.94,37.22 -76.03,37.26 -75.72,37.94 -76.23,38.32 -76.35,39.15 -76.54,38.72 -76.33,38.08 -76.99,38.24 -76.30,37.92 -76.26,36.97 -75.97,36.90 -75.73,35.55 -76.36,34.81 -77.40,34.51 -78.05,33.93 -78.55,33.86 -79.06,33.49 -79.20,33.16 -80.30,32.51 -80.86,32.03 -81.34,31.44 -81.49,30.73 -81.31,30.04 -80.98,29.18 -80.54,28.47 -80.53,28.04 -80.06,26.88 -80.13,25.82 -80.38,25.21 -80.68,25.08 -81.17,25.20 -81.33,25.64 -81.71,25.87 -82.71,27.50 -82.86,27.89 -82.65,28.55 -82.93,29.10 -83.71,29.94 -84.10,30.09 -85.11,29.64 -85.29,29.69 -85.77,30.15 -86.40,30.40 -87.53,30.27 -88.42,30.38 -89.18,30.32 -89.59,30.16 -89.41,29.89 -89.43,29.49 -89.22,29.29 -89.41,29.16 -89.78,29.31 -90.15,29.12 -90.88,29.15 -91.63,29.68 -92.50,29.55 -93.23,29.78 -94.69,29.48 -95.60,28.74 -96.59,28.31 -97.14,27.83 -97.37,27.38 -97.38,26.69 -97.33,26.21 -97.14,25.87 -97.53,25.84 -99.02,26.37 -99.30,26.84 -99.52,27.54 -100.11,28.11 -100.96,29.38 -101.66,29.78 -102.48,29.76 -103.11,28.97 -103.94,29.27 -104.46,29.57 -105.04,30.64 -106.51,31.75 -108.24,31.75 -108.24,31.34 -111.02,31.33 -114.81,32.53 -114.72,32.72 -117.13,32.54 -117.30,33.05 -117.94,33.62 -118.41,33.74 -118.52,34.03 -119.08,34.08 -119.44,34.35 -120.37,34.45 -120.62,34.61 -120.74,35.16 -121.71,36.16 -122.55,37.55 -122.51,37.78 -123.73,38.95 -123.87,39.77 -124.40,40.31 -124.18,41.14 -124.21,42.00 -124.53,42.77 -124.14,43.71 -123.90,45.52 -124.08,46.86 -124.40,47.72 -124.69,48.18 -124.57,48.38 -123.12,48.04 -122.59,47.10 -122.34,47.36 -122.50,48.18;-117.13,32.54 -114.72,32.72 -114.81,32.53 -111.02,31.33 -108.24,31.34 -108.24,31.75 -106.51,31.75 -105.04,30.64 -104.46,29.57 -103.94,29.27 -103.11,28.97 -102.48,29.76 -101.66,29.78 -100.96,29.38 -100.11,28.11 -99.52,27.54 -99.30,26.84 -99.02,26.37 -97.53,25.84 -97.14,25.87 -97.53,24.99 -97.70,24.27 -97.87,22.44 -97.70,21.90 -97.39,21.41 -97.19,20.64 -96.53,19.89 -96.29,19.32 -95.90,18.83 -94.84,18.56 -94.43,18.14 -91.41,18.88 -90.77,19.28 -90.53,19.87 -90.45,20.71 -90.28,21.00 -88.54,21.49 -87.05,21.54 -86.81,21.33 -86.85,20.85 -87.38,20.26 -87.62,19.65 -87.44,19.47 -87.84,18.26 -88.09,18.52 -88.49,18.49 -88.85,17.88 -89.03,18.00 -89.15,17.96 -89.14,17.81 -91.00,17.82 -91.00,17.25 -91.45,17.25 -90.44,16.41 -90.46,16.07 -91.75,16.07 -92.23,15.25 -92.09,15.06 -92.23,14.54 -93.36,15.62 -93.88,15.94 -94.69,16.20 -95.25,16.13 -96.05,15.75 -96.56,15.65 -98.01,16.11 -98.95,16.57 -99.70,16.71 -100.83,17.17 -101.67,17.65 -101.92,17.92 -102.48,17.98 -103.50,18.29 -103.92,18.75 -104.99,19.32 -105.49,19.95 -105.73,20.43 -105.40,20.53 -105.50,20.82 -105.27,21.08 -105.27,21.42 -105.60,21.87 -105.69,22.27 -106.03,22.77 -106.91,23.77 -107.92,24.55 -108.40,25.17 -109.26,25.58 -109.44,25.82 -109.29,26.44 -109.80,26.68 -110.39,27.16 -110.64,27.86 -111.18,27.94 -112.23,28.95 -112.27,29.27 -112.81,30.02 -113.16,30.79 -113.15,31.17 -113.87,31.57 -114.21,31.52 -114.78,31.80 -114.94,31.39 -114.67,30.16 -113.27,28.75 -113.14,28.41 -112.96,28.43 -112.76,27.78 -112.24,27.17 -111.62,26.66 -111.28,25.73 -110.71,24.83 -110.66,24.30 -110.17,24.27 -109.41,23.36 -109.43,23.19 -109.85,22.82 -110.03,22.82 -110.30,23.43 -110.95,24.00 -112.18,24.74 -112.15,25.47 -112.30,26.01 -113.46,26.77 -113.60,26.64 -113.85,26.90 -114.47,27.14 -115.06,27.72 -114.98,27.80 -114.57,27.74 -114.20,28.12 -114.16,28.57 -114.93,29.28 -115.52,29.56 -116.72,31.64";
+var MAP_STATES = "-89.96,47.29 -90.65,47.31 -92.27,46.66 -92.26,46.10 -92.76,45.89 -92.90,45.71 -92.69,45.52 -92.80,44.78 -91.29,43.94 -91.23,43.50 -96.45,43.50 -96.56,45.39 -96.83,45.63 -96.56,45.87 -96.54,46.20 -96.73,46.72 -96.89,47.75 -97.13,48.14 -97.12,48.76 -97.23,49.00 -95.16,49.00 -95.16,49.38 -94.82,49.39 -94.64,48.84 -94.33,48.67 -92.61,48.45 -91.64,48.14 -90.83,48.27 -89.49,48.01 -89.84,47.46;-116.05,49.00 -104.09,49.01 -104.08,45.04 -111.07,45.05 -111.09,44.51 -111.40,44.73 -111.54,44.53 -112.34,44.56 -112.36,44.46 -112.69,44.50 -112.87,44.36 -113.17,44.77 -113.44,44.86 -113.50,45.12 -113.68,45.25 -113.91,45.70 -114.04,45.73 -114.34,45.47 -114.51,45.57 -114.52,45.83 -114.41,45.89 -114.49,46.15 -114.28,46.63 -114.59,46.64 -114.84,46.79 -115.29,47.25 -115.70,47.50 -115.70,47.68 -115.97,47.95;-97.23,49.00 -97.12,48.76 -97.13,48.14 -96.89,47.75 -96.54,46.02 -104.03,45.96 -104.09,49.01 -100.63,49.00;-116.05,49.00 -115.97,47.95 -115.70,47.68 -115.70,47.50 -115.29,47.25 -114.84,46.79 -114.59,46.64 -114.28,46.63 -114.49,46.15 -114.41,45.89 -114.52,45.83 -114.51,45.57 -114.34,45.47 -114.04,45.73 -113.91,45.70 -113.68,45.25 -113.50,45.12 -113.44,44.86 -113.17,44.77 -112.87,44.36 -112.69,44.50 -112.36,44.46 -112.34,44.56 -111.54,44.53 -111.40,44.73 -111.05,44.49 -111.05,42.00 -114.03,41.99 -117.03,42.00 -117.01,43.80 -116.93,44.08 -117.19,44.28 -117.19,44.44 -116.46,45.57 -116.51,45.73 -116.92,46.00 -117.00,46.33 -117.03,49.00;-117.03,49.00 -117.00,46.33 -116.92,46.00 -118.98,45.99 -120.16,45.74 -121.05,45.64 -121.56,45.73 -122.42,45.59 -122.65,45.63 -122.94,46.13 -124.00,46.28 -124.08,46.86 -124.40,47.72 -124.69,48.18 -124.57,48.38 -123.12,48.04 -122.59,47.10 -122.34,47.36 -122.50,48.18 -122.84,49.00 -120.00,49.00;-109.05,37.00 -109.04,31.34 -111.02,31.33 -114.81,32.53 -114.48,32.92 -114.66,33.05 -114.74,33.38 -114.55,33.61 -114.47,34.07 -114.17,34.27 -114.62,34.96 -114.58,35.25 -114.74,35.99 -114.67,36.11 -114.13,36.00 -114.02,36.19 -114.03,36.99 -110.50,37.01;-114.64,35.05 -114.48,34.65 -114.17,34.27 -114.47,34.07 -114.55,33.61 -114.74,33.38 -114.66,33.05 -114.48,32.92 -114.59,32.72 -117.13,32.54 -117.30,33.05 -117.94,33.62 -118.41,33.74 -118.52,34.03 -119.08,34.08 -119.44,34.35 -120.37,34.45 -120.62,34.61 -120.74,35.16 -121.71,36.16 -122.55,37.55 -122.51,37.78 -123.73,38.95 -123.87,39.77 -124.40,40.31 -124.18,41.14 -124.21,42.00 -120.00,41.99 -120.00,39.00 -116.32,36.32;-102.05,40.00 -102.04,36.99 -109.05,37.00 -109.05,41.00 -102.05,41.00 -102.05,40.03;-117.03,42.00 -114.03,41.99 -114.02,36.19 -114.13,36.00 -114.67,36.11 -114.74,35.99 -114.58,35.25 -114.64,35.05 -120.00,39.00 -120.00,41.99 -117.03,42.00;-109.04,31.34 -109.05,37.00 -103.00,37.00 -103.00,32.00 -106.63,32.00 -106.51,31.75 -108.24,31.75 -108.24,31.34;-116.92,46.00 -116.51,45.73 -116.46,45.57 -117.19,44.44 -117.19,44.28 -116.93,44.08 -117.01,43.80 -117.03,42.00 -124.21,42.00 -124.53,42.77 -124.14,43.71 -123.90,45.52 -124.00,46.28 -122.94,46.13 -122.65,45.63 -122.42,45.59 -121.56,45.73 -121.05,45.64 -120.16,45.74 -118.98,45.99;-114.03,41.99 -111.05,42.00 -111.05,41.03 -109.05,41.00 -109.05,37.00 -114.03,36.99;-111.09,44.51 -111.07,45.05 -104.08,45.04 -104.05,41.00 -111.05,41.03 -111.05,44.49;-89.66,36.02 -90.15,35.40 -90.13,35.11 -90.45,34.87 -90.58,34.45 -90.88,34.26 -91.20,33.71 -91.16,33.01 -94.06,33.01 -94.00,33.58 -94.48,33.64 -94.43,35.48 -94.63,36.54 -90.11,36.46 -90.03,36.34 -90.32,36.02;-96.45,43.50 -91.23,43.50 -91.08,43.29 -91.17,43.00 -91.06,42.75 -90.74,42.66 -90.16,42.10 -90.21,41.83 -90.46,41.54 -91.03,41.43 -91.12,41.26 -90.96,41.02 -91.15,40.70 -91.41,40.55 -91.43,40.37 -91.76,40.61 -95.80,40.58 -95.86,41.12 -96.10,41.56 -96.17,41.95 -96.35,42.14 -96.45,42.58 -96.62,42.69 -96.46,43.12 -96.59,43.26 -96.59,43.50;-102.04,36.99 -102.05,40.00 -95.32,40.00 -94.96,39.87 -94.93,39.73 -95.07,39.54 -94.87,39.23 -94.60,39.14 -94.62,37.00 -101.10,36.99;-89.66,36.02 -90.32,36.02 -90.03,36.34 -90.11,36.46 -94.63,36.54 -94.60,39.14 -94.87,39.23 -95.07,39.54 -94.93,39.73 -94.96,39.87 -95.32,40.00 -95.80,40.58 -91.76,40.61 -91.43,40.37 -91.52,40.12 -91.43,39.82 -90.75,39.27 -90.65,38.91 -90.35,38.93 -90.16,38.77 -90.37,38.26 -89.55,37.72 -89.39,37.08 -89.10,36.95 -89.12,36.69 -89.50,36.51 -89.59,36.27;-102.05,40.00 -102.05,41.00 -104.05,41.00 -104.05,43.00 -98.59,43.00 -97.97,42.79 -97.29,42.85 -96.46,42.49 -95.86,41.12 -95.78,40.50 -95.32,40.00 -102.05,40.00;-103.00,37.00 -94.62,37.00 -94.43,35.48 -94.48,33.64 -95.19,33.94 -96.32,33.76 -96.80,33.75 -96.95,33.92 -97.10,33.77 -97.66,33.99 -97.96,33.89 -98.09,34.13 -99.19,34.24 -99.34,34.44 -99.60,34.38 -100.00,34.57 -100.00,36.50 -103.00,36.50;-96.54,46.02 -96.56,45.87 -96.83,45.63 -96.56,45.39 -96.44,44.44 -96.45,43.50 -96.59,43.50 -96.59,43.26 -96.46,43.12 -96.62,42.69 -96.46,42.49 -97.29,42.85 -97.97,42.79 -98.59,43.00 -104.05,43.00 -104.03,45.96 -98.44,45.96;-94.06,33.01 -91.16,33.01 -91.08,32.95 -91.18,32.81 -90.94,32.31 -91.62,31.30 -91.58,31.05 -89.76,31.01 -89.85,30.68 -89.41,29.89 -89.43,29.49 -89.22,29.29 -89.41,29.16 -89.78,29.31 -90.15,29.12 -90.88,29.15 -91.63,29.68 -92.50,29.55 -93.23,29.78 -93.85,29.71 -93.92,29.82 -93.67,30.10 -93.74,30.37 -93.49,31.08 -93.83,31.83 -94.00,31.94;-106.51,31.75 -106.63,32.00 -103.00,32.00 -103.00,36.50 -100.00,36.50 -100.00,34.57 -99.60,34.38 -99.34,34.44 -99.19,34.24 -98.09,34.13 -97.96,33.89 -97.66,33.99 -97.10,33.77 -96.95,33.92 -96.80,33.75 -96.32,33.76 -95.19,33.94 -94.43,33.57 -94.00,33.58 -94.00,31.94 -93.83,31.83 -93.49,31.08 -93.74,30.37 -93.67,30.10 -93.92,29.82 -93.85,29.71 -94.69,29.48 -95.60,28.74 -96.59,28.31 -97.14,27.83 -97.37,27.38 -97.38,26.69 -97.33,26.21 -97.14,25.87 -97.53,25.84 -99.02,26.37 -99.30,26.84 -99.52,27.54 -100.11,28.11 -100.96,29.38 -101.66,29.78 -102.48,29.76 -103.11,28.97 -103.94,29.27 -104.46,29.57 -105.04,30.64 -106.14,31.40;-73.50,42.05 -71.80,42.01 -71.79,41.47 -71.85,41.32 -72.88,41.22 -73.65,40.95 -73.69,41.11 -73.48,41.20 -73.55,41.29;-71.80,42.01 -73.50,42.05 -73.28,42.74 -71.25,42.72 -70.93,42.88 -70.82,42.87 -70.83,42.33 -70.49,41.80 -70.08,41.78 -70.18,42.14 -69.88,41.92 -69.97,41.64 -70.64,41.48 -71.12,41.49 -71.38,42.02;-70.82,42.87 -71.25,42.72 -72.46,42.73 -72.54,42.83 -72.37,43.52 -72.00,44.30 -71.59,44.47 -71.62,44.74 -71.41,45.25 -71.08,45.31 -70.98,43.37 -70.75,43.08 -70.65,43.09;-71.85,41.32 -71.80,42.01 -71.38,42.02 -71.12,41.49;-72.46,42.73 -73.28,42.74 -73.24,43.57 -73.40,43.61 -73.34,43.76 -73.43,44.02 -73.33,44.23 -73.35,45.01 -71.50,45.01 -71.62,44.74 -71.59,44.47 -72.00,44.30 -72.37,43.52 -72.54,42.83;-88.17,35.00 -85.63,34.99 -85.13,32.75 -84.90,32.26 -85.06,32.08 -85.12,31.77 -85.12,31.24 -85.01,30.99 -87.62,30.93 -87.40,30.61 -87.53,30.27 -88.42,30.38 -88.45,31.91 -88.10,34.81;-87.53,30.27 -87.40,30.61 -87.62,30.93 -87.05,30.98 -85.01,30.99 -84.85,30.72 -82.23,30.53 -82.15,30.35 -82.02,30.44 -82.02,30.79 -81.49,30.73 -80.98,29.18 -80.54,28.47 -80.53,28.04 -80.06,26.88 -80.13,25.82 -80.38,25.21 -80.68,25.08 -81.17,25.20 -81.33,25.64 -81.71,25.87 -82.86,27.89 -82.65,28.55 -82.93,29.10 -83.71,29.94 -84.10,30.09 -85.11,29.64 -85.29,29.69 -85.77,30.15 -86.40,30.40;-85.01,30.99 -85.12,31.24 -85.12,31.77 -85.06,32.08 -84.90,32.26 -85.13,32.75 -85.63,34.99 -83.08,34.98 -83.35,34.71 -82.90,34.48 -82.60,33.99 -81.51,33.02 -81.41,32.61 -81.13,32.31 -81.13,32.12 -80.87,32.03 -81.34,31.44 -81.49,30.73 -82.02,30.79 -82.02,30.44 -82.15,30.35 -82.23,30.53 -84.85,30.72;-91.16,33.01 -91.20,33.71 -90.25,35.02 -88.17,35.00 -88.10,34.81 -88.45,31.91 -88.42,30.38 -89.18,30.32 -89.59,30.16 -89.85,30.68 -89.76,31.01 -91.58,31.05 -91.62,31.30 -90.94,32.31 -91.18,32.81 -91.08,32.95;-80.87,32.03 -81.13,32.12 -81.13,32.31 -81.41,32.61 -81.51,33.02 -82.60,33.99 -82.90,34.48 -83.35,34.71 -83.19,34.90 -82.44,35.18 -81.51,35.17 -81.05,35.13 -81.04,35.04 -80.94,35.10 -80.78,34.82 -79.67,34.81 -78.55,33.86 -79.06,33.49 -79.20,33.16 -80.30,32.51;-91.43,40.37 -91.41,40.55 -91.15,40.70 -90.96,41.02 -91.12,41.26 -91.03,41.43 -90.46,41.54 -90.21,41.83 -90.16,42.10 -90.64,42.51 -87.04,42.49 -87.22,41.76 -87.52,41.76 -87.53,39.39 -87.64,39.11 -87.52,38.74 -88.02,38.02 -88.16,37.61 -88.07,37.51 -88.47,37.35 -88.44,37.14 -88.57,37.05 -89.07,37.20 -89.10,36.95 -89.39,37.08 -89.55,37.72 -90.37,38.26 -90.16,38.77 -90.35,38.93 -90.65,38.91 -90.75,39.27 -91.26,39.62 -91.52,40.12;-88.05,37.82 -87.88,38.29 -87.52,38.74 -87.64,39.11 -87.53,39.39 -87.52,41.76 -84.81,41.76 -84.84,38.78 -85.40,38.73 -85.43,38.54 -85.84,38.26 -86.06,37.96 -86.33,38.17 -86.61,37.86 -86.83,37.98 -87.13,37.78 -87.44,37.94 -87.65,37.83 -87.91,37.90 -87.92,37.79;-89.50,36.51 -89.12,36.69 -89.07,37.20 -88.57,37.05 -88.44,37.14 -88.47,37.35 -88.07,37.51 -88.16,37.61 -87.91,37.90 -87.65,37.83 -87.44,37.94 -87.13,37.78 -86.83,37.98 -86.61,37.86 -86.33,38.17 -86.06,37.96 -85.84,38.26 -85.43,38.54 -85.40,38.73 -84.84,38.78 -84.82,39.11 -84.48,39.08 -83.67,38.61 -82.86,38.65 -82.59,38.42 -82.58,38.11 -82.41,37.81 -82.17,37.55 -81.97,37.54 -83.18,36.72 -83.67,36.60 -88.07,36.65 -88.07,36.50;-83.08,34.98 -84.32,34.99 -84.30,35.20 -83.88,35.49 -83.21,35.65 -82.67,36.03 -82.59,35.94 -81.69,36.32 -81.68,36.59 -82.07,36.57 -75.87,36.55 -75.73,35.55 -76.36,34.81 -77.40,34.51 -78.05,33.93 -78.55,33.86 -79.67,34.81 -80.78,34.82 -80.94,35.10 -81.04,35.04 -81.05,35.13 -82.44,35.18 -82.98,35.01;-84.82,39.11 -84.81,41.68 -83.46,41.69 -83.14,41.98 -82.69,41.68 -82.44,41.68 -81.28,42.21 -80.52,42.32 -80.52,40.64 -80.66,40.59 -80.66,40.23 -80.88,39.65 -81.15,39.43 -81.52,39.37 -81.75,39.20 -81.82,38.92 -81.91,38.88 -81.92,38.99 -82.05,39.02 -82.34,38.44 -82.59,38.42 -82.86,38.65 -83.67,38.61 -84.48,39.08;-90.25,35.02 -90.13,35.11 -90.15,35.40 -89.67,35.94 -89.50,36.51 -88.07,36.50 -88.07,36.65 -84.35,36.57 -83.33,36.67 -83.67,36.60 -81.68,36.59 -81.69,36.32 -82.59,35.94 -82.67,36.03 -83.21,35.65 -83.88,35.49 -84.30,35.20 -84.32,34.99 -89.26,35.02;-83.33,36.67 -81.97,37.54 -81.93,37.37 -81.66,37.20 -80.30,37.52 -80.29,37.73 -79.96,38.03 -79.65,38.57 -79.37,38.43 -79.22,38.46 -78.97,38.82 -78.89,38.78 -78.42,39.14 -78.35,39.41 -77.83,39.13 -77.72,39.32 -77.58,39.29 -77.44,39.21 -77.52,39.11 -77.04,38.85 -77.34,38.39 -77.05,38.38 -76.99,38.24 -76.30,37.92 -76.26,36.97 -75.97,36.90 -75.87,36.55 -82.19,36.57 -83.67,36.60 -83.38,36.66;-75.38,38.02 -75.94,37.22 -76.03,37.26 -75.72,37.94 -75.38,38.02;-91.23,43.50 -91.29,43.94 -92.80,44.78 -92.69,45.52 -92.90,45.71 -92.76,45.89 -92.26,46.10 -92.27,46.66 -90.65,47.31 -89.96,47.29 -90.41,46.58 -90.18,46.56 -90.10,46.38 -88.64,46.02 -88.17,46.01 -88.11,45.84 -87.88,45.78 -87.79,45.64 -87.89,45.40 -87.67,45.39 -87.75,45.23 -87.61,45.11 -87.46,45.07 -87.12,45.45 -86.77,45.45 -86.26,45.23 -86.71,44.85 -87.03,44.09 -87.16,43.33 -87.04,42.49 -90.64,42.51 -90.74,42.66 -91.06,42.75 -91.17,43.00 -91.08,43.29 -91.21,43.45;-81.97,37.54 -82.17,37.55 -82.41,37.81 -82.58,38.11 -82.59,38.42 -82.34,38.44 -82.21,38.58 -82.05,39.02 -81.92,38.99 -81.91,38.88 -81.82,38.92 -81.75,39.20 -81.52,39.37 -81.15,39.43 -80.88,39.65 -80.66,40.23 -80.66,40.59 -80.52,40.64 -80.52,39.72 -79.48,39.72 -79.49,39.21 -78.83,39.56 -78.53,39.52 -78.23,39.67 -77.92,39.59 -77.72,39.32 -77.83,39.13 -78.35,39.41 -78.42,39.14 -78.89,38.78 -78.97,38.82 -79.22,38.46 -79.37,38.43 -79.65,38.57 -79.96,38.03 -80.29,37.73 -80.30,37.52 -80.46,37.44 -81.66,37.20 -81.93,37.37;-75.05,38.45 -75.71,38.45 -75.79,39.72 -75.71,39.80 -75.41,39.80 -75.55,39.69 -75.53,39.50 -75.32,38.96 -75.07,38.78;-75.38,38.02 -75.72,37.94 -76.23,38.32 -76.35,39.15 -76.54,38.72 -76.33,38.08 -76.99,38.24 -77.05,38.38 -77.34,38.39 -76.91,38.88 -77.52,39.11 -77.44,39.21 -77.72,39.32 -77.92,39.59 -78.23,39.67 -78.53,39.52 -78.83,39.56 -79.49,39.21 -79.48,39.72 -77.52,39.73 -75.79,39.72 -75.71,38.45 -75.05,38.45 -75.38,38.02;-75.53,39.50 -75.55,39.69 -74.76,40.19 -75.20,40.59 -75.08,40.87 -75.14,41.00 -74.80,41.31 -74.68,41.36 -73.91,40.96 -73.95,40.75 -74.26,40.47 -73.96,40.43 -74.18,39.71 -74.91,38.94 -74.98,39.20 -75.20,39.25;-73.50,42.05 -73.55,41.29 -73.48,41.20 -73.69,41.11 -73.71,40.93 -72.24,41.12 -71.94,40.93 -73.35,40.63 -73.98,40.63 -73.91,40.96 -75.01,41.50 -75.05,41.75 -75.39,42.00 -79.76,42.00 -79.77,42.55 -78.94,42.86 -79.01,43.27 -79.17,43.47 -78.72,43.63 -76.82,43.63 -76.50,44.02 -75.32,44.82 -74.87,45.00 -73.35,45.01 -73.33,44.23 -73.43,44.02 -73.34,43.76 -73.40,43.61 -73.24,43.57 -73.28,42.74;-80.52,40.64 -80.52,42.32 -79.77,42.55 -79.76,42.00 -75.39,42.00 -75.05,41.75 -75.01,41.50 -74.68,41.36 -75.14,41.00 -75.08,40.87 -75.20,40.75 -75.20,40.59 -74.76,40.19 -75.41,39.80 -80.52,39.72;-70.65,43.09 -70.75,43.08 -70.98,43.37 -71.08,45.31 -70.66,45.46 -70.30,45.91 -70.00,46.69 -69.24,47.45 -68.90,47.18 -68.23,47.35 -67.79,47.07 -67.79,45.70 -67.14,45.14 -66.96,44.81 -68.03,44.33 -70.12,43.68;-89.96,47.29 -89.49,48.02 -88.38,48.30 -84.88,46.90 -84.78,46.64 -84.54,46.54 -84.60,46.44 -84.34,46.41 -84.14,46.51 -84.09,46.28 -83.89,46.12 -83.62,46.12 -83.47,45.99 -83.59,45.82 -82.55,45.35 -82.14,43.57 -82.43,42.98 -83.14,41.98 -83.46,41.69 -87.22,41.76 -87.04,42.49 -87.16,43.33 -87.03,44.09 -86.71,44.85 -86.26,45.23 -86.77,45.45 -87.12,45.45 -87.46,45.07 -87.61,45.11 -87.75,45.23 -87.67,45.39 -87.89,45.40 -87.79,45.64 -87.88,45.78 -88.11,45.84 -88.17,46.01 -88.64,46.02 -90.10,46.38 -90.18,46.56 -90.41,46.58 -90.01,47.20";
+function mapPaths(encoded, X, Y) {
+  return encoded.split(";").map(function (ring) {
+    var pts = ring.split(" ").map(function (pair) {
+      var p = pair.split(",");
+      return X(+p[0]).toFixed(1) + "," + Y(+p[1]).toFixed(1);
+    });
+    return "M" + pts.join("L") + "Z";
+  }).join("");
+}
+
+function renderRoute(r) {
+  /* Collapse consecutive games in the same city into one stop;
+   * draw the stops in order over embedded Natural Earth outlines. */
+  var stops = [];
+  r.games.forEach(function (g) {
+    var c = gameCoords(g, r.team.tricode);
+    if (!c) return;
+    var last = stops[stops.length - 1];
+    var city = g.city || g.opponent_tricode;
+    /* Same city only: New York and Brooklyn are 8 km apart but
+     * different stops, and must not collapse into one. */
+    if (last && last.city === city &&
+        Math.abs(last.latitude - c.latitude) < 0.6 &&
+        Math.abs(last.longitude - c.longitude) < 0.6) {
+      last.dates.push(g.date);
+      last.fixtures.push((g.location === "Home" ? "vs " : "@ ") +
+        g.opponent_tricode);
+    } else {
+      stops.push({city: city, latitude: c.latitude,
+        longitude: c.longitude, home: g.location === "Home",
+        dates: [g.date],
+        fixtures: [(g.location === "Home" ? "vs " : "@ ") +
+          g.opponent_tricode],
+        leg_km: g.travel_km, tz_shift: g.tz_shift_hours,
+        elevation_m: g.venue_elevation_m,
+        high_altitude: !!g.is_high_altitude_venue});
+    }
+  });
+  var svg = $("route"), NS = "http://www.w3.org/2000/svg";
+  svg.innerHTML = "";
+  if (!stops.length) return;
+  var W = 920, H = 460;
+  var lats = stops.map(function (s) { return s.latitude; }),
+      lons = stops.map(function (s) { return s.longitude; });
+  var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats),
+      minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
+  /* Frame the route with context: minimum spans so an East-Coast
+   * swing still reads as geography, clamped to the continent. */
+  function expand(lo, hi, minSpan, clampLo, clampHi) {
+    var pad = Math.max((hi - lo) * 0.22, 1.6);
+    lo -= pad; hi += pad;
+    if (hi - lo < minSpan) { var c = (lo + hi) / 2; lo = c - minSpan / 2; hi = c + minSpan / 2; }
+    if (lo < clampLo) { hi += clampLo - lo; lo = clampLo; }
+    if (hi > clampHi) { lo -= hi - clampHi; hi = clampHi; }
+    return [Math.max(lo, clampLo), Math.min(hi, clampHi)];
+  }
+  var lonF = expand(minLon, maxLon, 24, -129, -51);
+  var latF = expand(minLat, maxLat, 13, 20, 56);
+  minLon = lonF[0]; maxLon = lonF[1]; minLat = latF[0]; maxLat = latF[1];
+  /* Equirectangular with longitude scaled by cos(mid-latitude),
+   * fitted into the frame without distortion. */
+  var kx = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+  var scale = Math.min(W / ((maxLon - minLon) * kx), H / (maxLat - minLat));
+  var ox = (W - (maxLon - minLon) * kx * scale) / 2;
+  var oy = (H - (maxLat - minLat) * scale) / 2;
+  function X(lon) { return ox + (lon - minLon) * kx * scale; }
+  function Y(lat) { return oy + (maxLat - lat) * scale; }
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  var clip = el("clipPath", {id: "map-clip"});
+  var rect = document.createElementNS(NS, "rect");
+  rect.setAttribute("x", 0); rect.setAttribute("y", 0);
+  rect.setAttribute("width", W); rect.setAttribute("height", H);
+  clip.appendChild(rect);
+  var g = el("g", {"clip-path": "url(#map-clip)"});
+  function gel(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    g.appendChild(e); return e;
+  }
+  gel("path", {"class": "map-land", d: mapPaths(MAP_LAND, X, Y)});
+  gel("path", {"class": "map-state", d: mapPaths(MAP_STATES, X, Y)});
+  for (var lon = Math.ceil(minLon / 10) * 10; lon <= maxLon; lon += 10) {
+    gel("line", {"class": "map-grat", x1: X(lon), y1: 0, x2: X(lon), y2: H});
+  }
+  for (var lat = Math.ceil(minLat / 5) * 5; lat <= maxLat; lat += 5) {
+    gel("line", {"class": "map-grat", x1: 0, y1: Y(lat), x2: W, y2: Y(lat)});
+  }
+  /* Legs drawn individually: eastward (positive TZ shift) heavier
+   * than westward, so direction reads at a glance. */
+  for (var li = 1; li < stops.length; li++) {
+    var a = stops[li - 1], b = stops[li];
+    gel("line", {"class": b.tz_shift > 0 ? "route-line-east"
+        : b.tz_shift < 0 ? "route-line-west" : "route-line",
+      x1: X(a.longitude), y1: Y(a.latitude),
+      x2: X(b.longitude), y2: Y(b.latitude)});
+  }
+  /* Labels: try right, left, above, below, diagonals; first slot
+   * that stays in frame and clears earlier labels wins. Dense
+   * clusters (New York / Boston / Philadelphia) spread out
+   * instead of stacking. */
+  var placed = [];
+  function labelBox(x, y, anchor, w) {
+    var x0 = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
+    return {x0: x0, x1: x0 + w, y0: y - 28, y1: y + 4};
+  }
+  function collides(b) {
+    if (b.x0 < 4 || b.x1 > W - 4 || b.y0 < 4 || b.y1 > H - 4) return true;
+    return placed.some(function (p) {
+      return b.x0 < p.x1 + 6 && b.x1 > p.x0 - 6 &&
+             b.y0 < p.y1 + 4 && b.y1 > p.y0 - 4;
+    });
+  }
+  stops.forEach(function (s, i) {
+    var x = X(s.longitude), y = Y(s.latitude);
+    if (i > 0 && s.leg_km) {
+      var prev = stops[i - 1];
+      gel("text", {"class": "leg-label", "text-anchor": "middle",
+        x: (x + X(prev.longitude)) / 2, y: (y + Y(prev.latitude)) / 2 - 8},
+        num(s.leg_km) + " km" + (s.tz_shift
+          ? " · " + (s.tz_shift > 0 ? "+" : "") + s.tz_shift + "h" : ""));
+    }
+    if (s.high_altitude) {
+      gel("path", {d: "M" + x + "," + (y - 11) + " L" + (x + 8) + "," +
+        (y + 6) + " L" + (x - 8) + "," + (y + 6) + " Z",
+        fill: "none", stroke: "var(--accent)", "stroke-width": 1.6});
+    }
+    gel("circle", {cx: x, cy: y, r: 6,
+      "class": "stop-dot" + (s.home ? " home" : "")});
+    var sub = s.dates.map(fmtShort).join(", ") + " · " +
+      s.fixtures.join(", ") +
+      (s.elevation_m != null && s.elevation_m >= 1000
+        ? " · " + num(s.elevation_m) + " m" : "");
+    var w = Math.max(s.city.length * 7.6 + 22, sub.length * 6.2);
+    var slots = [
+      {dx: 14, dy: 0, anchor: "start"}, {dx: -14, dy: 0, anchor: "end"},
+      {dx: 0, dy: -24, anchor: "middle"}, {dx: 0, dy: 40, anchor: "middle"},
+      {dx: 14, dy: -24, anchor: "start"}, {dx: -14, dy: -24, anchor: "end"},
+      {dx: 14, dy: 40, anchor: "start"}, {dx: -14, dy: 40, anchor: "end"},
+      {dx: 0, dy: -52, anchor: "middle"}, {dx: 0, dy: 68, anchor: "middle"},
+      {dx: 14, dy: -52, anchor: "start"}, {dx: -14, dy: 68, anchor: "end"}
+    ];
+    /* First clear slot wins; if none is clear (dense cluster,
+     * return to a city already labelled), take the slot with the
+     * least overlap rather than stacking on the first label. */
+    var slot = slots[0], bestOverlap = Infinity, bestBox = null;
+    for (var j = 0; j < slots.length; j++) {
+      var b = labelBox(x + slots[j].dx, y + slots[j].dy, slots[j].anchor, w);
+      if (!collides(b)) { slot = slots[j]; bestBox = b; break; }
+      var overlap = placed.reduce(function (sum, q) {
+        var ox = Math.max(0, Math.min(b.x1, q.x1) - Math.max(b.x0, q.x0));
+        var oy = Math.max(0, Math.min(b.y1, q.y1) - Math.max(b.y0, q.y0));
+        return sum + ox * oy;
+      }, 0) + (b.x0 < 4 || b.x1 > W - 4 || b.y0 < 4 || b.y1 > H - 4 ? 1e6 : 0);
+      if (overlap < bestOverlap) {
+        bestOverlap = overlap; slot = slots[j]; bestBox = b;
+      }
+    }
+    placed.push(bestBox);
+    var lx = x + slot.dx, ly = y + slot.dy;
+    gel("text", {"class": "stop-num", "text-anchor": slot.anchor,
+      x: lx, y: ly - 16}, String(i + 1) + "  " );
+    gel("text", {"class": "stop-city", "text-anchor": slot.anchor,
+      x: lx + (slot.anchor === "end" ? -16 : slot.anchor === "middle" ? 8 : 16),
+      y: ly - 16}, s.city);
+    gel("text", {"class": "stop-sub", "text-anchor": slot.anchor,
+      x: lx, y: ly - 1}, sub);
+  });
+}
+
+function renderPinch(r) {
+  if (!r.pinch_points.length) {
+    $("flags").innerHTML = '<p class="none">None flagged in this window.</p>';
+    return;
+  }
+  $("flags").innerHTML = '<ul class="pinch">' + r.pinch_points.map(function (p) {
+    var label = PINCH_LABELS[p.type] || p.type.replace(/_/g, " ");
+    return "<li><span class=\"when\">" + esc(fmtDate(p.date)) +
+      "</span><span class=\"what\"><b>" + esc(label) + ".</b> <span>" +
+      esc(p.detail) + "</span></span></li>";
+  }).join("") + "</ul>";
+}
+
+function renderTimeline(r) {
+  $("timeline").style.gridTemplateColumns =
+    "repeat(" + r.timeline.length + ",1fr)";
+  var byDate = {};
+  r.games.forEach(function (g) { byDate[g.date] = g; });
+  $("timeline").innerHTML = r.timeline.map(function (d) {
+    var p = d.date.split("-");
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    var game = d.type === "game";
+    return '<div class="day' + (game ? " game" : "") + '">' +
+      '<div class="dow">' + DOWS[dt.getUTCDay()] + "</div>" +
+      '<div class="dom">' + (+p[2]) + "</div>" +
+      (game ? '<div class="mark">' +
+        (byDate[d.date]
+          ? icon(byDate[d.date].location === "Home" ? "home" : "away",
+                 byDate[d.date].location === "Home" ? "Home game" : "Away game")
+          : "") +
+        esc(d.label) + "</div>" : "") +
+      "</div>";
+  }).join("");
+}
+
+function renderGames(r) {
+  $("icon-legend").innerHTML =
+    "<span>" + icon("home", "Home") + "Home</span>" +
+    "<span>" + icon("away", "Away") + "Away</span>" +
+    "<span>" + icon("rest", "Rest days") + "Rest days before the game, us / opponent</span>" +
+    "<span>" + icon("rest", "Back-to-back").replace("ic-rest", "ic-b2b") +
+    "Back-to-back, no rest day</span>";
+  $("games-body").innerHTML = r.games.map(function (g, gi) {
+    var adv = g.rest_advantage_days;
+    var advCell = adv === null
+      ? '<span class="unknown" title="' + esc(g.rest_advantage_reason || "unknown") + '">—</span>'
+      : (adv < 0 ? '<span class="neg">' + adv + "</span>"
+                 : (adv > 0 ? "+" + adv : "0"));
+    var notes = [];
+    if (g.is_back_to_back) notes.push('<span class="f">Back-to-back</span>');
+    if (g.is_three_in_four) notes.push("3 in 4");
+    if (g.is_four_in_six) notes.push("4 in 6");
+    if (g.is_neutral_site) notes.push("Neutral site");
+    if (g.is_high_altitude_venue) notes.push("Altitude" +
+      (g.venue_elevation_m != null ? " " + num(g.venue_elevation_m) + " m" : ""));
+    /* travel_advantage_km = opponent leg minus ours; positive
+     * means the opponent travelled further into this game. */
+    if (g.travel_advantage_km != null && Math.abs(g.travel_advantage_km) >= 500) {
+      notes.push(g.travel_advantage_km > 0
+        ? "Opponent travelled " + num(g.travel_advantage_km) + " km more"
+        : "We travelled " + num(-g.travel_advantage_km) + " km more than opponent");
+    }
+    var where = [g.venue, g.city].filter(Boolean).join(", ");
+    return "<tr><td>" + esc(fmtDate(g.date)) + "</td>" +
+      '<td class="fixture">' +
+      icon(g.location === "Home" ? "home" : "away",
+           g.location === "Home" ? "Home game" : "Away game") +
+      "<b>" + (g.location === "Home" ? "vs " : "@ ") +
+      esc(g.opponent) + "</b>" +
+      (where ? '<span class="where">' + esc(where) + "</span>" : "") + "</td>" +
+      '<td class="num">' + (g.travel_km === null
+        ? '<span class="unknown">—</span>'
+        : num(g.travel_km) + " km") + "</td>" +
+      '<td class="num">' + (g.tz_shift_hours === null || g.tz_shift_hours === undefined
+        ? '<span class="unknown">—</span>'
+        : (g.tz_shift_hours > 0 ? "+" : "") + g.tz_shift_hours + " h") + "</td>" +
+      '<td class="num rest-cell">' + restIcon(g) +
+      (g.rest_days === null ? "—"
+        : (g.is_back_to_back || g.rest_days === 0
+            ? '<span class="rest-zero">' + g.rest_days + "</span>" : g.rest_days)) +
+      " / " +
+      (g.opponent_rest_days === null ? "—" : g.opponent_rest_days) + "</td>" +
+      '<td class="num">' + advCell + "</td>" +
+      '<td class="num">' +
+      (g.games_in_prev_7d_incl === null ? "—" : g.games_in_prev_7d_incl) + " / " +
+      (g.games_in_prev_14d_incl === null ? "—" : g.games_in_prev_14d_incl) + "</td>" +
+      '<td class="num">' + sleepCell(g, r.games[gi + 1] || null) + "</td>" +
+      '<td class="flags">' + (notes.join(" · ") || "—") + "</td></tr>";
+  }).join("");
+}
+
+
+function fmtLocalTime(iso, tz) {
+  try {
+    return new Intl.DateTimeFormat("en-GB", { hour: "2-digit",
+      minute: "2-digit", hour12: false, timeZone: tz || "UTC" })
+      .format(new Date(iso));
+  } catch (e) { return iso.slice(11, 16); }
+}
+function sleepCell(g, next) {
+  var s = RoadTripAdapter.sleepEstimate(g, next);
+  if (!s) return '<span class="unknown" title="Tip-off time not known">—</span>';
+  var time = fmtLocalTime(s.iso, s.tz);
+  var hour = Number(time.slice(0, 2));
+  var late = hour >= 2 && hour < 6;
+  var label = time + (s.travels && s.city ? " " + s.city : "");
+  return late ? '<span class="sleep-late">' + esc(label) + "</span>"
+              : esc(label);
+}
+
+function renderCumulative(r) {
+  var svg = $("cumulative"), NS = "http://www.w3.org/2000/svg";
+  svg.innerHTML = "";
+  var W = 920, H = 220, padL = 64, padR = 16, padT = 18, padB = 34;
+  var games = r.games;
+  if (!games.length) return;
+  var cum = [], total = 0, known = true;
+  games.forEach(function (g) {
+    if (g.travel_km === null || g.travel_km === undefined) known = false;
+    else if (known) total += g.travel_km;
+    cum.push(known ? total : null);
+  });
+  var maxY = Math.max.apply(null, cum.filter(function (v) { return v !== null; }).concat([1]));
+  var t0 = new Date(r.window.start_date + "T00:00:00Z").getTime();
+  var t1 = t0 + r.window.days * 86400000;
+  function X(iso) { return padL + (new Date(iso).getTime() - t0) / (t1 - t0) * (W - padL - padR); }
+  function Y(v) { return H - padB - v / maxY * (H - padT - padB); }
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  [0, 0.5, 1].forEach(function (f) {
+    el("line", {"class": "cum-axis", x1: padL, x2: W - padR,
+      y1: Y(maxY * f), y2: Y(maxY * f)});
+    el("text", {"class": "cum-label", "text-anchor": "end",
+      x: padL - 8, y: Y(maxY * f) + 4}, num(maxY * f));
+  });
+  el("text", {"class": "cum-label", x: padL, y: H - 10},
+     fmtShort(r.window.start_date));
+  el("text", {"class": "cum-label", "text-anchor": "end", x: W - padR, y: H - 10},
+     fmtShort(r.window.end_date));
+  /* Step line, broken where a leg is unknown. */
+  var d = "", pen = false, prevY = null;
+  games.forEach(function (g, i) {
+    if (cum[i] === null) { pen = false; return; }
+    var x = X(g.tipoff_utc), y = Y(cum[i]);
+    if (!pen) { d += "M" + x.toFixed(1) + "," + y.toFixed(1); pen = true; }
+    else d += "L" + x.toFixed(1) + "," + prevY.toFixed(1) +
+              "L" + x.toFixed(1) + "," + y.toFixed(1);
+    prevY = y;
+    el("circle", {"class": "cum-dot", cx: x, cy: y, r: 3});
+  });
+  if (d) el("path", {"class": "cum-line", d: d});
+  var last = cum[cum.length - 1];
+  if (last !== null) {
+    el("text", {"class": "cum-label", "text-anchor": "end",
+      x: W - padR, y: Math.max(12, Y(last) - 8)}, num(last) + " km total");
+  }
+}
+
+/* League context: one glance summary per team (the lightest truthful
+ * route; /v1/schedule/density is a whole season of rows). Fetched
+ * only on demand, cached per window in-page, concurrency limited. */
+var leagueCache = {};
+var currentReport = null;
+function renderLeagueReset(r) {
+  currentReport = r;
+  $("league-body").innerHTML = "";
+  $("league-load").hidden = r.is_sample;
+  if (r.is_sample) {
+    $("league-body").innerHTML =
+      "<p>Not available for sample data.</p>";
+  }
+}
+function loadLeague() {
+  var r = currentReport;
+  if (!r) return;
+  var from = r.window.start_date, days = r.window.days;
+  var key = from + "|" + days;
+  var body = $("league-body");
+  function show(rows) {
+    var ranks = RoadTripAdapter.leagueRanks(rows, r.team.tricode);
+    function line(label, k, fmt) {
+      var v = ranks[k];
+      if (!v) return "<tr><td>" + label + "</td><td class=\"num\">—</td>" +
+        "<td>Not ranked: value unknown for this team.</td></tr>";
+      return "<tr><td>" + label + "</td><td class=\"num\">" + v.rank +
+        " of " + v.of + "</td><td>" + fmt(v.value) +
+        "; league median " + fmt(v.median) + "; hardest " +
+        esc(v.hardest_team) + ".</td></tr>";
+    }
+    body.innerHTML =
+      "<p>Rank 1 is the hardest stretch in the league over " +
+      fmtDate(from, true) + " to " + fmtDate(r.window.end_date, true) +
+      ". Ties share a rank.</p>" +
+      "<div class=\"table-scroll\"><table><thead><tr><th>Measure</th>" +
+      "<th class=\"num\">Rank</th><th>Detail</th></tr></thead><tbody>" +
+      line("Travel", "total_travel_km", function (v) { return num(v) + " km"; }) +
+      line("Games (density)", "games_count", function (v) { return v + " games"; }) +
+      line("Back-to-backs", "back_to_backs_count", function (v) { return String(v); }) +
+      line("Minimum rest", "min_rest_days", function (v) {
+        return v + (v === 1 ? " day" : " days"); }) +
+      "</tbody></table></div>";
+  }
+  if (leagueCache[key]) { show(leagueCache[key]); return; }
+  body.innerHTML = "<p>Loading league context (30 teams)…</p>";
+  var rows = [], idx = 0, failed = [];
+  function worker() {
+    if (idx >= TEAMS.length) return Promise.resolve();
+    var team = TEAMS[idx++];
+    var url = API_BASE + "/v1/teams/" + team +
+      "/road-trip/glance?from=" + from + "&days=" + days;
+    return fetch(url).then(function (resp) {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.json();
+    }).then(function (j) {
+      rows.push({ team: team, summary: (j.data || {}).summary || {} });
+    }).catch(function () { failed.push(team); }).then(worker);
+  }
+  Promise.all([worker(), worker(), worker(), worker(), worker(), worker()])
+    .then(function () {
+      if (failed.length === TEAMS.length) {
+        body.innerHTML = "<p>League context could not be loaded " +
+          "(all 30 calls failed — the browser may be blocking the " +
+          "API, or it is unreachable). The report above is unaffected.</p>";
+        return;
+      }
+      leagueCache[key] = rows;
+      show(rows);
+      if (failed.length) {
+        body.innerHTML += "<p>Missing: " + esc(failed.join(", ")) +
+          " — ranks are over the " + rows.length + " teams returned.</p>";
+      }
+    });
+}
+
+function configFromUI(isSample) {
+  return {
+    team: ($("team").value || "").trim().toUpperCase() || undefined,
+    from: $("from").value || undefined,
+    days: Number($("days").value) || 14,
+    isSample: !!isSample
+  };
+}
+var API_BASE = "https://airball-api.onrender.com";
+var TEAMS = ["ATL","BOS","BKN","CHA","CHI","CLE","DAL","DEN","DET","GSW","HOU","IND","LAC","LAL","MEM","MIA","MIL","MIN","NOP","NYK","OKC","ORL","PHI","PHX","POR","SAC","SAS","TOR","UTA","WAS"];
+TEAMS.forEach(function (tc) {
+  var o = document.createElement("option"); o.value = tc;
+  o.textContent = tc + " — " + TEAM_NAMES[tc];
+  if (tc === "LAL") o.selected = true; $("team").appendChild(o);
+});
+function syncURL() {
+  var s = { team: $("team").value || "LAL", from: $("from").value || null,
+    days: Number($("days").value) || 14, mode: $("mode").value,
+    data: $("data-url").value.trim() || null };
+  try {
+    history.replaceState(null, "",
+      RoadTripAdapter.reportParamsToSearch(s));
+  } catch (e) { /* file:// in some browsers; link still works on load */ }
+}
+function load() {
+  syncURL();
+  var mode = $("mode").value;
+  if (mode === "api") {
+    var team = $("team").value || "LAL";
+    var days = Number($("days").value) || 14;
+    var from = $("from").value;
+    var url = API_BASE + "/v1/teams/" + team + "/road-trip?days=" + days +
+      (from ? "&from=" + from : "");
+    $("report-title").textContent = "Loading " + team + "…";
+    fetch(url).then(function (resp) {
+      if (!resp.ok) throw new Error("API fetch failed: HTTP " + resp.status);
+      return resp.text();
+    }).then(function (text) {
+      render(RoadTripAdapter.buildReport(text, configFromUI(false)));
+    }).catch(function (e) {
+      /* If the browser blocks the fetch (CORS) and an embedded
+       * snapshot of the real payload is present, show it clearly
+       * labelled with its fetch time — never sample data, never
+       * silent. */
+      var snap = window.ROAD_TRIP_SNAPSHOT;
+      var snapWindowOk = snap && (!from || from === snap.window_start) &&
+        days === snap.window_days;
+      if (snap && snap.teams && snap.teams[team] && snapWindowOk) {
+        render(RoadTripAdapter.buildReport(snap.teams[team], configFromUI(false)));
+        $("banner").innerHTML = '<div class="notice" role="note">' +
+          "<strong>Snapshot, not live.</strong> The live fetch was blocked " +
+          "in the browser (" + esc(e.message) + "). Showing the real " +
+          team + " payload fetched from the API at " + esc(snap.fetched_at) +
+          ".</div>" + $("banner").innerHTML;
+      } else {
+        showError(new Error(e.message + " — no snapshot for " + team +
+          (snap && snap.teams && snap.teams[team]
+            ? " for this window (embedded snapshot is " +
+              snap.window_start + ", " + snap.window_days + " days)"
+            : "") + " is embedded in this copy."));
+      }
+    });
+    return;
+  }
+  try {
+    if (mode === "sample") {
+      /* Sample fixtures are a fixed fictional window (team EXM);
+       * the team/date controls describe real data and must not
+       * filter them away. */
+      var cfg = Object.assign({}, RoadTripSample.config,
+        { days: Number($("days").value) || RoadTripSample.config.days,
+          isSample: true });
+      render(RoadTripAdapter.buildReport(RoadTripSample.rows, cfg));
+    } else if (mode === "file") {
+      var f = $("file").files[0];
+      if (!f) { $("file").click(); return; }
+      f.text().then(function (text) {
+        try { render(RoadTripAdapter.buildReport(text, configFromUI(false))); }
+        catch (e) { showError(e); }
+      }, showError);
+    } else {
+      var url = $("data-url").value.trim();
+      if (!url) throw new Error("Enter a data URL (JSON or CSV).");
+      fetch(url).then(function (resp) {
+        if (!resp.ok) throw new Error("Fetch failed: HTTP " + resp.status);
+        return resp.text();
+      }).then(function (text) {
+        render(RoadTripAdapter.buildReport(text, configFromUI(false)));
+      }).catch(showError);
+    }
+  } catch (e) { showError(e); }
+}
+$("mode").addEventListener("change", function () {
+  $("file").hidden = $("mode").value !== "file";
+  $("data-url").hidden = $("mode").value !== "url";
+});
+$("file").addEventListener("change", load);
+$("load").addEventListener("click", load);
+$("team").addEventListener("change", function () {
+  if ($("mode").value === "api" || $("mode").value === "sample") load();
+  else syncURL();
+});
+["from", "days"].forEach(function (id) {
+  $(id).addEventListener("change", function () {
+    if ($("mode").value === "api" || $("mode").value === "sample") load();
+    else syncURL();
+  });
+});
+$("league-load").addEventListener("click", loadLeague);
+
+/* Shareable URL state: ?team=BOS&from=2027-01-05&days=21
+ * (plus mode/data for sample/file/url). Invalid values fall back
+ * with a visible notice, never silently. */
+(function init() {
+  var today = new Date().toISOString().slice(0, 10);
+  var s = RoadTripAdapter.parseReportParams(location.search, today);
+  urlProblems = s.problems;
+  $("team").value = s.team;
+  $("from").value = s.from || today;
+  if (![].some.call($("days").options, function (o) {
+        return Number(o.value) === s.days; })) {
+    var o = document.createElement("option");
+    o.value = s.days; o.textContent = s.days + " days";
+    $("days").appendChild(o);
+  }
+  $("days").value = s.days;
+  $("mode").value = s.mode;
+  $("file").hidden = s.mode !== "file";
+  $("data-url").hidden = s.mode !== "url";
+  if (s.data) $("data-url").value = s.data;
+  if (urlProblems.length) {
+    $("banner").innerHTML = '<div class="notice" role="note">' +
+      "<strong>Link adjusted.</strong> " +
+      esc(urlProblems.join(" ")) + "</div>";
+  }
+  if (s.mode !== "file") load();
+})();
+</script>
+</body>
+</html>
