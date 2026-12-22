@@ -1,53 +1,65 @@
 # Road Trip Report
 
-Pick an NBA team and see what the next stretch of schedule asks of
-them: games, travel distance, time-zone shifts, rest days, and the
-pinch points where those stack up.
+Pick a team, see what the next two weeks look like. Games, kilometres
+flown, time zones crossed, rest days, and the nights where it all
+stacks up.
 
-**Live:** https://josedv82.github.io/road-trip-report/
+Live here: https://josedv82.github.io/road-trip-report/
 
-Links are shareable — `?team=BOS&from=2027-01-05&days=21` opens that
-exact report. There is a league-context view that ranks the stretch
-against all 30 teams, and an earliest-sleep estimate per game
-(assumptions printed on the page).
+I built this because a fixture list doesn't tell you much. Two teams
+can both play seven games in fourteen days and have completely
+different fortnights. One sleeps at home most nights. The other is
+landing at 3am in a different time zone every other day. This report
+is my attempt to show that difference on one page.
+
+Links are shareable. `?team=BOS&from=2027-01-05&days=21` opens that
+exact report, so you can send someone the stretch you're talking
+about instead of describing it. There's also a league view that ranks
+the stretch against the other 29 teams, which is usually where the
+argument starts.
 
 ## How it works
 
-Three pieces, each in its own repo:
+Three repos, one idea:
 
-1. [airball](https://github.com/josedv82/airball) — an R package that
-   turns the NBA schedule into travel, rest and density metrics, one
-   row per team-game.
-2. [airball_api](https://github.com/josedv82/airball_api) — serves
-   those metrics over HTTP. This report fetches
-   `GET /v1/teams/<team>/road-trip` from it.
-3. This repo — a static page that validates and renders the payload.
-   No build step, no framework.
+- [airball](https://github.com/josedv82/airball) does the maths. It's
+  an R package that turns the schedule into travel, rest and density
+  numbers, one row per team-game.
+- [airball_api](https://github.com/josedv82/airball_api) serves those
+  numbers over HTTP.
+- This repo is just a page. It fetches the API, checks the data looks
+  right, and draws it. No build step, no framework. I like it that
+  way.
 
-Schedule and load only. The report describes the demand the schedule
-creates; it does not predict results.
+One thing it deliberately doesn't do: predict anything. No win
+probability, no injury risk score. It describes what the schedule
+asks. What you do with that is your call.
 
 ## Reading the numbers
 
-- **Travel** is venue-to-venue great-circle distance. It is a load
-  proxy, not a flight itinerary.
-- **Rest** is calendar days off before the game. A back-to-back is 0.
-- **Pinch points** are simple thresholds (back-to-back, 3-in-4,
-  4-in-6, long-haul leg, eastward shift, rest disadvantage, high
-  altitude), flagged so they are easy to spot, not prescriptions.
-- **Unknown stays unknown.** Missing values show as a dash with a
-  reason, never as zero. Totals that would be partial are marked
-  incomplete.
-- The map uses Natural Earth outlines (public domain), simplified.
-  Fine at this scale, not navigational.
+- Travel is arena-to-arena distance, straight line. Real flights
+  aren't straight lines and teams don't always fly when you'd expect,
+  so treat it as a load estimate, not an itinerary.
+- Rest is days off before the game. Back-to-back is 0. Simple.
+- Pinch points are just thresholds — back-to-back, 3-in-4, 4-in-6,
+  a long-haul leg, a big eastward shift, less rest than the opponent,
+  altitude. Flagged so you can spot them. They're not warnings and
+  they're definitely not prescriptions.
+- The earliest-sleep estimate is exactly that, an estimate. The
+  assumptions are printed on the page so you can disagree with them.
+- If something is unknown, it shows as a dash. I'd rather show a gap
+  than a made-up number. Totals that would be incomplete say so.
+- The map is Natural Earth outlines, simplified. Good enough to see
+  the shape of a trip. Don't navigate by it.
 
-## Run it locally
+## Run it yourself
 
-Open `index.html` in a browser, keeping the JS files next to it.
-Default mode fetches the live API; there is also a clearly labelled
-sample mode, and file/URL modes for airball exports.
+Clone it, open `index.html`, done. It talks to the live API by
+default. There's a sample mode with made-up data (labelled as such,
+loudly) and file/URL modes if you want to feed it your own airball
+export.
 
-Tests (Node, no dependencies):
+Tests, if you're into that sort of thing:
 
 ```sh
 node --test
@@ -55,16 +67,16 @@ node --test
 
 ## Files
 
-| File | Purpose |
+| File | What it does |
 |---|---|
-| `index.html` | The report page. Renders adapter output only. |
-| `adapter.js` | Validation and shaping of API payloads and airball exports. |
-| `glance.js` | Compact projection: summary, top pinch points, next game. |
-| `sample-data.js` | Fictionalised sample rows, banner-labelled in the UI. |
-| `tests/` | Node tests for the adapter and glance projection. |
+| `index.html` | The page. Draws what the adapter hands it, nothing more. |
+| `adapter.js` | Checks and shapes the data. Most of the honesty rules live here. |
+| `glance.js` | The short version: headline numbers, worst pinch points, next game. |
+| `sample-data.js` | Fake data for sample mode. |
+| `tests/` | Node tests. No dependencies. |
 
-Icons are [Lucide](https://lucide.dev) (ISC licence), embedded inline.
+Icons are [Lucide](https://lucide.dev), embedded inline.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. Use it, fork it, tell me if you find a number that looks wrong.
