@@ -6,12 +6,6 @@ stacks up.
 
 Live here: https://josedv82.github.io/road-trip-report/
 
-I built this because a fixture list doesn't tell you much. Two teams
-can both play seven games in fourteen days and have completely
-different fortnights. One sleeps at home most nights. The other is
-landing at 3am in a different time zone every other day. This report
-is my attempt to show that difference on one page.
-
 Links are shareable. `?team=BOS&from=2027-01-05&days=21` opens that
 exact report, so you can send someone the stretch you're talking
 about instead of describing it. There's also a league view that ranks
