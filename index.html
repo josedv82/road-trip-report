@@ -438,6 +438,7 @@
     <section>
       <p class="sec-kicker">Watch list</p>
       <div class="sec-head"><h2>Pinch points</h2></div>
+      <p class="section-note" id="pinch-context"></p>
       <div id="flags"></div>
     </section>
 
@@ -471,7 +472,7 @@
     <section id="players-section">
       <p class="sec-kicker">Individual load</p>
       <div class="sec-head"><h2>Players</h2></div>
-      <p class="section-note" id="players-note">Every player who has appeared for this team this season, over this window. Tick up to four to compare them side by side. Player travel is inferred from venues where he played — sitting a game does not mean he stayed home, so it understates travel for anyone who sat mid-trip. Appearances, minutes and rest are the safe comparison. A badge marks a player with an injury transaction overlapping this window; open it for what was reported.</p>
+      <p class="section-note" id="players-note">Every player who has appeared for this team this season, over this window. Tick up to four to compare them side by side. Player travel is inferred from venues where he played — sitting a game does not mean he stayed home, so it understates travel for anyone who sat mid-trip. Appearances, minutes and rest are the safe comparison. Availability is factual only: currently listed status/reason as reported, or a return/activation date in the last 14 days of the window. Minutes vs baseline compares minutes per game in this window with the player own previous 28 days (needs 3+ games there and 2+ here; otherwise unknown, shown as a dash). A spike is +20% or more. No injury probability or risk score is shown.</p>
       <div id="compare"></div>
       <div class="players-tools no-print">
         <input type="search" id="player-filter" placeholder="Filter players…" aria-label="Filter players">
@@ -517,8 +518,8 @@
     </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261223a"></script>
-<script src="sample-data.js?v=20261223a"></script>
+<script src="adapter.js?v=20261223b"></script>
+<script src="sample-data.js?v=20261223b"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -1508,13 +1509,40 @@ function loadPlayers(r) {
     body.innerHTML = '<p class="sub">Loading every player… ' +
       Math.floor((Date.now() - start) / 1000) + "s</p>";
   }, 500);
-  fetchTimeout(url).then(function (resp) {
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    return resp.json();
-  }).then(function (j) {
+  var priorFrom = RoadTripAdapter.adjacentWindows(from, 28).previous.from;
+  var priorUrl = API_BASE + "/v1/teams/" + team +
+    "/players/road-trip?from=" + priorFrom + "&days=28";
+  Promise.all([
+    fetchTimeout(url).then(function (resp) {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.json();
+    }),
+    fetchTimeout(priorUrl).then(function (resp) {
+      return resp.ok ? resp.json() : null;
+    }).catch(function () { return null; })
+  ]).then(function (res) {
+    var j = res[0];
     clearInterval(timer);
     if (currentReport !== r) return;
     playersState.data = RoadTripAdapter.shapeBulkPlayersPayload(j);
+    playersState.baseline = {};
+    if (res[1]) {
+      try {
+        RoadTripAdapter.shapeBulkPlayersPayload(res[1]).players
+          .forEach(function (bp) {
+            playersState.baseline[bp.player_id] = bp; });
+      } catch (e) { playersState.baseline = {}; }
+    }
+    playersState.data.players.forEach(function (pl) {
+      var bp = playersState.baseline[pl.player_id];
+      pl.baseline_mpg = bp && bp.games_played >= 3
+        ? bp.minutes_per_game : null;
+      pl.baseline_gp = bp ? bp.games_played : null;
+      pl.mpg_delta_pct = pl.baseline_mpg && pl.games_played >= 2 &&
+          pl.minutes_per_game != null
+        ? (pl.minutes_per_game / pl.baseline_mpg - 1) * 100 : null;
+      pl.minutes_spike = pl.mpg_delta_pct != null && pl.mpg_delta_pct >= 20;
+    });
     /* Drop picks who are not in this team's list. */
     var ids = playersState.data.players.map(function (p) { return p.player_id; });
     var before = playersState.picked.length;
@@ -1600,10 +1628,42 @@ function renderCompare() {
   }).join("") + "</div>";
 }
 
+function availabilityOf(p, windowEnd) {
+  var inj = (p.injuries || []).slice().sort(function (a, b) {
+    return String(a.date || "").localeCompare(String(b.date || "")); });
+  if (!inj.length) return null;
+  var latest = inj[inj.length - 1];
+  var end = new Date(windowEnd + "T00:00:00Z");
+  if ((latest.type === "activated" || latest.type === "returned") &&
+      latest.date) {
+    var age = (end - new Date(latest.date + "T00:00:00Z")) / 86400000;
+    if (age >= 0 && age <= 14)
+      return { kind: "returned",
+        text: "Returned " + fmtShort(latest.date) + " (last 14 days)" };
+    return null;
+  }
+  return { kind: "listed",
+    text: "Listed" + (latest.status ? ": " + latest.status : "") +
+      (latest.description ? " — " + latest.description : "") };
+}
 function renderPlayers() {
   var d = playersState.data;
   if (!d) return;
   renderCompare();
+  var winEnd = currentReport ? currentReport.window.end_date : null;
+  var rotation = d.players.filter(function (p) {
+    return (p.minutes_per_game != null && p.minutes_per_game >= 15) ||
+           (p.baseline_mpg != null && p.baseline_mpg >= 15); });
+  var returning = rotation.filter(function (p) {
+    var a = availabilityOf(p, winEnd); return a && a.kind === "returned"; });
+  var spiking = rotation.filter(function (p) { return p.minutes_spike; });
+  var ctx = $("pinch-context");
+  if (ctx) ctx.textContent = "Rotation context (15+ min/game here or at baseline): " +
+    returning.length + " returning in the last 14 days" +
+    (returning.length ? " (" + returning.map(function (p) { return p.player; }).join(", ") + ")" : "") +
+    ", " + spiking.length + " with minutes spiking vs own baseline" +
+    (spiking.length ? " (" + spiking.map(function (p) { return p.player; }).join(", ") + ")" : "") +
+    ". Factual context only, not a risk score.";
   var rows = sortedPlayers();
   var future = d.players.every(function (p) { return !p.games_played; });
   var injMeta = d.injuries_meta;
@@ -1634,6 +1694,7 @@ function renderPlayers() {
     th("GP", "games_played", true) +
     th("Minutes", "minutes_total", true) +
     th("Min/g", "minutes_per_game", true) +
+    th("Vs baseline", "mpg_delta_pct", true) +
     th("B2B", "back_to_backs_played", true) +
     th("Min rest", "min_player_rest_days", true) +
     th("Travel", "player_travel_km", true) +
@@ -1657,7 +1718,7 @@ function renderPlayers() {
         : "";
       var detailRow = inj.length
         ? '<tr class="injury-detail" id="injury-' + esc(p.player_id) +
-          '" hidden><td colspan="8"><ul class="injury-list">' +
+          '" hidden><td colspan="9"><ul class="injury-list">' +
           inj.map(function (x) {
             return "<li><span class=\"idate\">" +
               esc(x.date ? fmtDate(x.date, true) : "Date not reported") +
@@ -1684,13 +1745,25 @@ function renderPlayers() {
           "<small>" + (p.games_played_season != null
             ? p.games_played_season + " gp this season" : "") +
           (p.last_game_date ? " · last " + fmtShort(p.last_game_date) : "") +
-          "</small></td>" +
+          "</small>" +
+          (function () {
+            var a = availabilityOf(p, winEnd);
+            return a ? '<small class="' +
+              (a.kind === "returned" ? "pos" : "neg") + '">' +
+              esc(a.text) + "</small>" : "";
+          })() + "</td>" +
         '<td class="num">' + (p.games_played == null ? "—" : p.games_played) + "</td>" +
         '<td class="num">' + bar(p.minutes_total, maxMin,
             p.minutes_total >= maxMin * 0.85,
             function (v) { return num(v); }) + "</td>" +
         '<td class="num">' + (p.minutes_per_game == null ? "—"
             : p.minutes_per_game.toFixed(1)) + "</td>" +
+        '<td class="num">' + (p.mpg_delta_pct == null
+            ? '<span class="unknown" title="Baseline unknown: needs 3+ games in previous 28 days and 2+ here">—</span>'
+            : '<span class="' + (p.minutes_spike ? "neg" : "") + '">' +
+              (p.mpg_delta_pct > 0 ? "+" : "") +
+              Math.round(p.mpg_delta_pct) + "%" +
+              (p.minutes_spike ? " spike" : "") + "</span>") + "</td>" +
         '<td class="num">' + (p.back_to_backs_played == null ? "—"
             : p.back_to_backs_played) + "</td>" +
         '<td class="num">' + (p.min_player_rest_days == null ? "—"
