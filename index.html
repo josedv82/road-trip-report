@@ -387,6 +387,53 @@
     .card{padding:14px}
   }
   @media(max-width:420px){.summary{grid-template-columns:1fr 1fr}.stat{min-height:104px;padding:12px}}
+
+  /* Brief-exact rebuild fixes 2026-12-23 */
+  .controls{grid-template-columns:252px 164px 118px 138px 92px 118px;justify-content:start}
+  .controls select{text-overflow:clip}
+  @media(max-width:980px){.controls{grid-template-columns:1fr 1fr 1fr}}
+  @media(max-width:640px){.controls{grid-template-columns:1fr 1fr}}
+  .verdict{max-width:none;width:100%}
+  .summary{grid-template-columns:repeat(6,1fr)}
+  @media(max-width:900px){.summary{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:520px){.summary{grid-template-columns:repeat(2,1fr)}}
+  .stat::before{inset:0 0 auto 0;width:auto;height:3px;background:var(--slate)}
+  .stat.warn::before{background:var(--accent)}.stat.good::before{background:var(--teal)}
+  .stat .l{min-height:28px;display:flex;align-items:flex-start}
+  .tl-cell{overflow:visible}
+  .tl-date,.tl-opp .code,.tl-neutral,.tl-sleep,.tl-barlab,.tl-restlab{position:relative;z-index:2;overflow:visible;text-overflow:clip}
+  .tl-neutral{font-size:8.5px;letter-spacing:.02em}
+  .tl-sleep{font-size:10px;padding:1px 3px}
+  .tl-detail{margin-top:12px;padding:12px 14px;background:#f3efe3;border:1px solid var(--rule);border-left:3px solid var(--slate);border-radius:10px;font-size:15px;color:var(--ink);min-height:48px}
+  .pinch-grid{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:860px){.pinch-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.pinch-grid{grid-template-columns:1fr}}
+  .pinch-card{padding:12px 14px}
+  .pinch-card .detail{margin-top:4px;line-height:1.45}
+  .stop-city{font-size:19px;stroke-width:5px}
+  .stop-list .meta span{white-space:nowrap}
+  .stop-list .meta span+span::before{content:" · "}
+  .context-grid{align-items:start}
+  .dist-track{height:46px!important;margin:2px 36px 0}
+  .dist-track::before{top:22px}
+  .dist-dot{top:auto}
+  .dist-median{top:7px!important;height:32px!important}
+  .dist-median-lab{top:40px!important}
+  .dist-dot.me-lab{top:-1px}
+  .dist-scale{margin-top:14px}
+  tr.zero-games{opacity:.58}
+  tr.zero-games .track i{background:var(--faint)}
+  input[type=checkbox].pick{opacity:1;accent-color:var(--slate)}
+  .avail-badge{display:inline-flex;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:8px;white-space:nowrap;vertical-align:2px;background:#f0ecdf;color:var(--muted)}
+  .avail-badge.listed{background:var(--accent-soft);color:var(--accent)}
+  .avail-badge.returned{background:var(--teal-soft);color:var(--teal)}
+  .load-strip{grid-auto-rows:1fr}
+  .game-tile{height:100%}
+  table.games th:nth-child(1){width:11%}table.games th:nth-child(2){width:20%}
+  table.games th:nth-child(9){width:14%}
+  table.games td.fixture{white-space:normal}
+  table.games td.fixture .ic{display:inline-block;vertical-align:-3px;margin-right:5px}
+  .sleep-city{display:block;white-space:nowrap;color:var(--muted);font-size:12px}
   @media print{
     @page{size:A4;margin:11mm 10mm}
     body{background:#fff;font-size:11px}
@@ -522,7 +569,7 @@
     <section id="players-section">
       <p class="sec-kicker">Individual load</p>
       <div class="sec-head"><h2>Players</h2></div>
-      <p class="section-note" id="players-note">Every player who has appeared for this team this season, over this window. Tick up to four to compare them side by side. Player travel is inferred from venues where he played — sitting a game does not mean he stayed home, so it understates travel for anyone who sat mid-trip. Appearances, minutes and rest are the safe comparison. Availability is factual only: currently listed status/reason as reported, or a return/activation date in the last 14 days of the window. Minutes vs baseline compares minutes per game in this window with the player own previous 28 days (needs 3+ games there and 2+ here; otherwise unknown, shown as a dash). A spike is +20% or more. No injury probability or risk score is shown.</p>
+      <p class="section-note" id="players-note">Every player who has appeared for this team this season, over this window. Tick up to four to compare them side by side. Player travel is inferred from venues where he played — sitting a game does not mean he stayed home, so it understates travel for anyone who sat mid-trip. Appearances, minutes and rest are the safe comparison. Availability is factual only: currently listed status/reason as reported, or a return/activation date in the last 14 days of the window. Minutes vs baseline compares minutes per game in this window with the player own previous 28 days, or previous season when the window starts a season (needs 2+ games here; otherwise unknown, shown as a dash). A spike is +20% or more. No injury probability or risk score is shown.</p>
       <div id="compare"></div>
       <div class="players-tools no-print">
         <input type="search" id="player-filter" placeholder="Filter players…" aria-label="Filter players">
@@ -568,8 +615,8 @@
     </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261223c"></script>
-<script src="sample-data.js?v=20261223c"></script>
+<script src="adapter.js?v=20261223d"></script>
+<script src="sample-data.js?v=20261223d"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -740,10 +787,6 @@ function gameChips(g) {
   if (g.is_back_to_back) chips.push('<span class="chip">Back-to-back</span>');
   if (g.is_three_in_four) chips.push('<span class="chip amber">3 in 4</span>');
   if (g.is_four_in_six) chips.push('<span class="chip amber">4 in 6</span>');
-  if (g.rest_advantage_days != null && g.rest_advantage_days <= -2)
-    chips.push('<span class="chip">Rest ' + g.rest_advantage_days + "d</span>");
-  if (g.rest_advantage_days != null && g.rest_advantage_days >= 2)
-    chips.push('<span class="chip good">Rest +' + g.rest_advantage_days + "d</span>");
   if (g.tz_shift_hours != null && Math.abs(g.tz_shift_hours) >= 2)
     chips.push('<span class="chip soft">' + (g.tz_shift_hours > 0 ? "+" : "") +
       g.tz_shift_hours + "h " + (g.tz_shift_hours > 0 ? "east" : "west") + "</span>");
@@ -818,7 +861,8 @@ function renderTimeline(r) {
   var labelThreshold = longest.length ? longest[longest.length - 1] : Infinity;
   var maxRest = Math.max.apply(null, r.games.map(function (g) {
     return Math.abs(g.rest_advantage_days || 0); }).concat([2]));
-  var cols = "92px repeat(" + days.length + ",minmax(26px,1fr))";
+  var cols = "92px repeat(" + days.length + ",minmax(38px,1fr))";
+  $("timeline").style.minWidth = (92 + days.length * 38) + "px";
   function row(label, cells) {
     return '<div class="tl-row" style="grid-template-columns:' + cols + '">' +
       '<div class="tl-lab">' + label + "</div>" + cells + "</div>";
@@ -904,9 +948,8 @@ function renderLoadStrip(r) {
         (g.location === "Home" ? "vs " : "@ ") + esc(g.opponent_tricode || g.opponent) +
       "</div>" +
       '<div class="gt-city">' + esc(g.city || "") + "</div>" +
-      '<div class="travel-bar"><i style="width:' +
-        (g.travel_km ? Math.max(g.travel_km / maxLeg * 100, 2) : 0) +
-        '%"></i></div>' +
+      (g.travel_km ? '<div class="travel-bar"><i style="width:' +
+        Math.max(g.travel_km / maxLeg * 100, 2) + '%"></i></div>' : "") +
       '<div class="gt-row"><span>Travel in</span><b>' +
         (g.travel_km == null ? "—" : num(g.travel_km) + " km") + "</b></div>" +
       '<div class="gt-row"><span>Rest</span><b class="' +
@@ -948,8 +991,7 @@ function renderPinch(r) {
       esc(fmtDate(c.g.date)) + " · " +
       (c.g.location === "Home" ? "vs " : "@ ") +
       esc(c.g.opponent_tricode || c.g.opponent) + "</div>" +
-      c.reasons.map(function (x) {
-        return '<div class="detail">' + esc(x) + "</div>"; }).join("") +
+      '<div class="detail">' + c.reasons.map(esc).join(" · ") + "</div>" +
       "</article>";
   }).join("") + "</div>";
 }
@@ -1000,7 +1042,7 @@ function renderGames(r) {
         (g.games_in_prev_7d_incl === null ? "—" : g.games_in_prev_7d_incl) + " / " +
         (g.games_in_prev_14d_incl === null ? "—" : g.games_in_prev_14d_incl)) +
       td("Earliest sleep", "num", sleepCell(g, r.games[gi + 1] || null)) +
-      td("Notes", "flags", notes.join(" · ") || "—") +
+      td("Notes", "flags", notes.filter(function(n,i){return notes.indexOf(n)===i;}).join(" · ") || "—") +
       "</tr>";
   }).join("");
 }
@@ -1120,7 +1162,7 @@ function renderRoute(r) {
     return [Math.max(lo, clampLo), Math.min(hi, clampHi)];
   }
   var lonF = expand(minLon, maxLon, 24, -129, -51);
-  var latF = expand(minLat, maxLat, 13, 14, 56);
+  var latF = expand(minLat, maxLat, 15, 12, 58);
   minLon = lonF[0]; maxLon = lonF[1]; minLat = latF[0]; maxLat = latF[1];
   /* Equirectangular with longitude scaled by cos(mid-latitude),
    * fitted into the frame without distortion. */
@@ -1201,7 +1243,7 @@ function renderRoute(r) {
     gel("circle", {cx: x, cy: y, r: 6,
       "class": "stop-dot" + (s.home ? " home" : "")});
     var label = city + " " + entry.nums.join(", ");
-    var w = label.length * 7.4 + 10;
+    var w = label.length * 9.2 + 12;
     var slots = [
       {dx: 14, dy: 4, anchor: "start"}, {dx: -14, dy: 4, anchor: "end"},
       {dx: 0, dy: -16, anchor: "middle"}, {dx: 0, dy: 24, anchor: "middle"},
@@ -1232,15 +1274,15 @@ function renderRoute(r) {
   var list = $("stop-list");
   if (list) {
     list.innerHTML = stops.map(function (s, i) {
-      var meta = s.dates.map(fmtShort).join(", ") + " · " +
-        s.fixtures.join(", ") +
-        " · distance in " + (s.leg_km == null ? "unknown" : num(s.leg_km) + " km") +
-        (i === 0 && s.leg_km != null ? " (opening leg, origin not in data)" : "") +
-        " · TZ " + (s.tz_shift == null ? "unknown" :
-          (s.tz_shift > 0 ? "+" : "") + s.tz_shift + "h");
+      var meta = [s.dates.map(fmtShort).join(", "), s.fixtures.join(", "),
+        "distance in " + (s.leg_km == null ? "unknown" : num(s.leg_km) + " km") +
+        (i === 0 && s.leg_km != null ? " (opening leg)" : ""),
+        "TZ " + (s.tz_shift == null ? "unknown" :
+          (s.tz_shift > 0 ? "+" : "") + s.tz_shift + "h")]
+        .map(function(x){return "<span>"+esc(x)+"</span>";}).join("");
       return '<li tabindex="0" data-stop="' + i + '"><span class="n">' +
         (i + 1) + '</span><span><span class="city">' + esc(s.city) +
-        '</span><span class="meta">' + esc(meta) + "</span></span></li>";
+        '</span><span class="meta">' + meta + "</span></span></li>";
     }).join("");
     function highlight(i, on) {
       var path = svg.querySelector('[data-leg="' + i + '"]');
@@ -1276,9 +1318,8 @@ function sleepCell(g, next) {
   var time = fmtLocalTime(s.iso, s.tz);
   var hour = Number(time.slice(0, 2));
   var late = hour >= 2 && hour < 6;
-  var label = time + (s.travels && s.city ? " " + s.city : "");
-  return late ? '<span class="sleep-late">' + esc(label) + "</span>"
-              : esc(label);
+  var label = esc(time) + (s.travels && s.city ? '<span class="sleep-city">' + esc(s.city) + "</span>" : "");
+  return late ? '<span class="sleep-late">' + label + "</span>" : label;
 }
 
 var loaderState = { timer: null, started: 0, stage: "", fraction: null };
@@ -1475,7 +1516,7 @@ function loadLeague(r) {
         maxStack = Math.max(maxStack, stacks[k]);
         return { x: x, stack: stacks[k] - 1 };
       });
-      var trackH = 34 + (maxStack - 1) * 10;
+      var trackH = 46;
       return '<div class="dist"><div class="dist-head">' +
         '<span class="name">' + def[0] + "</span>" +
         '<span class="rank-badge' + badgeCls + '">' + wording + "</span></div>" +
@@ -1483,15 +1524,15 @@ function loadLeague(r) {
           dots.map(function (d) {
             var x = d.x, me = x.team === r.team.tricode;
             return '<span class="dist-dot' + (me ? " me" : "") +
-              '" style="left:' + pos(x.value) + ';top:' + (16 + d.stack * 10) +
+              '" style="left:calc(' + pos(x.value) + ' + ' + ((d.stack % 5) - 2) * 3 + 'px);top:' + (18 + Math.min(d.stack,3) * 6 - (me?3:0)) +
               'px" title="' + esc(x.team) + ": " + esc(def[2](x.value)) + '"></span>' +
               (me ? '<span class="dist-dot me-lab" style="left:' + pos(x.value) +
                 ';top:0">' + esc(x.team) + "</span>" : "");
           }).join("") +
           '<span class="dist-median" style="left:' + pos(v.median) +
-            ';height:' + (trackH - 8) + 'px" title="League median"></span>' +
+            '" title="League median"></span>' +
           '<span class="dist-median-lab" style="left:' + pos(v.median) +
-            ';top:' + (trackH - 4) + 'px">median</span>' +
+            '">median</span>' +
         "</div>" +
         '<div class="dist-scale"><span>easier · ' +
           esc(def[2](reverse ? v.max : v.min)) + "</span><span>" +
@@ -1586,7 +1627,11 @@ function loadPlayers(r) {
     playersState.data.players.forEach(function (pl) {
       var bp = playersState.baseline[pl.player_id];
       pl.baseline_mpg = bp && bp.games_played >= 3
-        ? bp.minutes_per_game : null;
+        ? bp.minutes_per_game
+        : (bp && bp.games_played_season >= 10 && bp.minutes_total_season
+            ? bp.minutes_total_season / bp.games_played_season : null);
+      pl.baseline_source = bp && bp.games_played >= 3 ? "previous 28 days"
+        : (pl.baseline_mpg ? "previous season" : null);
       pl.baseline_gp = bp ? bp.games_played : null;
       pl.mpg_delta_pct = pl.baseline_mpg && pl.games_played >= 2 &&
           pl.minutes_per_game != null
@@ -1667,11 +1712,11 @@ function renderCompare() {
           return x[m[1]] || 0; }).concat([med || 0, 1]));
         var v = p[m[1]];
         return '<div class="cmp-row"><span>' + m[0] + "</span>" +
-          '<span class="cmp-track">' + (v ? '<i style="width:' +
+          '<span class="cmp-track"' + (v ? ">" : ' style="background:transparent">') + (v ? '<i style="width:' +
             (v / max * 100) + '%"></i>' : "") + "</span>" +
           "<b>" + (v == null ? "—" : v === 0 ? "0" : esc(m[2](v))) + "</b></div>" +
           (med != null ? '<div class="cmp-row cmp-median"><span>Team median</span>' +
-            '<span class="cmp-track">' + (med ? '<i style="width:' +
+            '<span class="cmp-track"' + (med ? ">" : ' style="background:transparent">') + (med ? '<i style="width:' +
               (med / max * 100) + '%;background:var(--faint)"></i>' : "") + "</span>" +
             "<b>" + (med === 0 ? "0" : esc(m[2](med))) + "</b></div>" : "");
       }).join("") + "</article>";
@@ -1752,20 +1797,25 @@ function renderPlayers() {
     rows.map(function (p) {
       var picked = playersState.picked.indexOf(p.player_id) >= 0;
       function bar(v, max, hot, fmt) {
-        if (v == null) return '<span class="cell-bar"><span class="track"></span><span class="cell-num unknown">—</span></span>';
+        if (v == null) return '<span class="cell-bar"><span class="cell-num unknown">—</span></span>';
+        if (!v) return '<span class="cell-bar"><span class="cell-num">0</span></span>';
         return '<span class="cell-bar"><span class="track' +
-          (hot ? " hot" : "") + '">' + (v ? '<i style="width:' +
-          (v / max * 100) + '%"></i>' : "") + '</span><span class="cell-num">' +
-          (v === 0 ? "0" : fmt(v)) + "</span></span>";
+          (hot ? " hot" : "") + '"><i style="width:' +
+          (v / max * 100) + '%"></i></span><span class="cell-num">' +
+          fmt(v) + "</span></span>";
       }
       var inj = p.injuries || [];
       var hasIL = inj.some(function (x) { return x.type === "placed_on_il"; });
-      var badge = inj.length
+      var avail = availabilityOf(p, winEnd);
+      var badge = (avail
+        ? '<span class="avail-badge ' + avail.kind + '">' + esc(avail.text) + "</span>"
+        : '<span class="avail-badge">No listing reported</span>') +
+        (inj.length
         ? '<span class="injury-badge' + (hasIL ? " il" : "") + '">✚ ' +
           "Injured" + "</span>" +
           '<button type="button" class="injury-toggle" data-injury="' +
           esc(p.player_id) + '" aria-expanded="false">Details</button>'
-        : "";
+        : "");
       var detailRow = inj.length
         ? '<tr class="injury-detail" id="injury-' + esc(p.player_id) +
           '" hidden><td colspan="9"><ul class="injury-list">' +
@@ -1796,12 +1846,7 @@ function renderPlayers() {
             ? p.games_played_season + " gp this season" : "") +
           (p.last_game_date ? " · last " + fmtShort(p.last_game_date) : "") +
           "</small>" +
-          (function () {
-            var a = availabilityOf(p, winEnd);
-            return a ? '<small class="' +
-              (a.kind === "returned" ? "pos" : "neg") + '">' +
-              esc(a.text) + "</small>" : "";
-          })() + "</td>" +
+          "</td>" +
         '<td class="num">' + (p.games_played == null ? "—" : p.games_played) + "</td>" +
         '<td class="num">' + bar(p.minutes_total, maxMin,
             p.minutes_total >= maxMin * 0.85,
