@@ -29,11 +29,11 @@
 
   .masthead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
   .masthead .doc{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
-  .masthead .doc::before{content:"";display:inline-block;width:26px;height:3px;background:var(--accent);vertical-align:middle;margin-right:10px}
+  .masthead .doc::before{content:"";display:inline-block;width:26px;height:3px;background:var(--slate);vertical-align:middle;margin-right:10px}
   .masthead .src{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
   h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;
      font-size:clamp(38px,6.4vw,62px);line-height:1.02;margin:30px 0 0;letter-spacing:-.015em}
-  h1 .tri{color:var(--accent)}
+  h1 .tri{color:var(--slate)}
   .window-line{margin:14px 0 0;font-size:16px;color:var(--muted)}
   .window-line strong{color:var(--ink);font-weight:650}
   .verdict{margin:18px 0 0;max-width:72ch;font-size:17px;line-height:1.55;color:#33322b}
@@ -41,20 +41,20 @@
   .verdict .hard{color:var(--accent);font-weight:700}
   .verdict .easy{color:var(--teal);font-weight:700}
 
-  .controls{display:flex;gap:18px;flex-wrap:wrap;align-items:end;
-    margin:28px 0 0;padding:16px 18px;background:var(--card);
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;
+    margin:18px 0 0;padding:10px 14px;background:var(--card);
     border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .controls label{display:flex;flex-direction:column;gap:4px;
+  .controls label{display:flex;flex-direction:column;gap:3px;justify-content:flex-end;
     font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .controls select,.controls input{font:inherit;font-size:14px;color:var(--ink);
-    background:#fff;border:1px solid var(--rule);border-radius:9px;padding:7px 9px}
-  .controls select:focus,.controls input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .controls select,.controls input{font:inherit;font-size:14px;color:var(--ink);height:36px;box-sizing:border-box;
+    background:#fff;border:1px solid var(--rule);border-radius:9px;padding:6px 9px}
+  .controls select:focus,.controls input:focus{outline:2px solid #d7dee8;border-color:var(--slate)}
   .controls button{font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
     background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:9px;
-    padding:8px 16px;cursor:pointer}
-  .controls button:hover{background:var(--accent);border-color:var(--accent)}
+    padding:8px 16px;cursor:pointer;height:36px}
+  .controls button:hover{background:var(--slate);border-color:var(--slate)}
   .controls button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
-  .controls button.ghost:hover{color:var(--accent);border-color:var(--accent)}
+  .controls button.ghost:hover{color:var(--slate);border-color:var(--slate)}
   .controls .spacer{flex:1}
 
   .notice{margin:20px 0 0;padding:13px 16px;border:1px solid var(--rule);
@@ -88,7 +88,7 @@
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap}
   h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:27px;
      margin:0;letter-spacing:-.01em}
-  .sec-kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 4px}
+  .sec-kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--slate);font-weight:700;margin:0 0 4px}
   .section-note{font-size:13.5px;color:var(--muted);margin:8px 0 0;max-width:74ch}
   .card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:20px;margin-top:16px}
@@ -105,7 +105,7 @@
   .game-tile .gt-city{font-size:12px;color:var(--muted);margin-top:-4px}
   .travel-bar{height:7px;background:#eee9db;border-radius:99px;overflow:hidden}
   .travel-bar i{display:block;height:100%;background:var(--slate);border-radius:99px}
-  .travel-bar.long i{background:var(--accent)}
+  .travel-bar.long i{background:var(--slate)}
   .gt-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
   .gt-row b{color:var(--ink);font-weight:700}
   .rest-pair{display:grid;grid-template-columns:34px 1fr 18px;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
@@ -114,7 +114,7 @@
   .rest-track.opp i{background:var(--faint)}
   .rest-track.zero i{background:var(--accent);width:100%!important}
   .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
-  .chip{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;
+  .chip{white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;
     background:var(--accent-soft);color:var(--accent)}
   .chip.soft{background:#f0ecdf;color:var(--muted)}
   .chip.good{background:var(--teal-soft);color:var(--teal)}
@@ -143,8 +143,8 @@
   .dist-track::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:var(--rule);border-radius:99px}
   .dist-dot{position:absolute;top:8px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
     background:#c9c3b2;border:1.5px solid var(--card)}
-  .dist-dot.me{width:15px;height:15px;margin-left:-7.5px;top:5px;background:var(--accent);
-    border:2px solid #fff;box-shadow:0 1px 5px rgba(166,61,31,.45);z-index:2}
+  .dist-dot.me{width:15px;height:15px;margin-left:-7.5px;top:5px;background:var(--slate);
+    border:2px solid #fff;box-shadow:0 1px 5px rgba(67,83,107,.45);z-index:2}
   .dist-median{position:absolute;top:3px;width:2px;height:20px;margin-left:-1px;background:var(--ink);opacity:.55}
   .dist-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
   .dist-detail{font-size:12.5px;color:var(--muted);margin-top:3px}
@@ -153,10 +153,10 @@
     padding:9px 0;border-top:1px solid var(--rule);font-size:13px}
   .ba-row:first-of-type{border-top:none}
   .ba-row .when{color:var(--muted);font-weight:650}
-  .ba-row.current .when{color:var(--accent)}
+  .ba-row.current .when{color:var(--slate);font-weight:800}
   .ba-track{height:12px;background:#eee9db;border-radius:99px;overflow:hidden}
   .ba-track i{display:block;height:100%;background:#c9c3b2;border-radius:99px}
-  .ba-row.current .ba-track i{background:var(--accent)}
+  .ba-row.current .ba-track i{background:var(--slate)}
   .ba-val{text-align:right;font-weight:750}
   .ba-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-2px 0 6px 108px}
   @media(max-width:560px){.ba-row{grid-template-columns:78px 1fr 64px}.ba-meta{margin-left:90px}}
@@ -166,14 +166,14 @@
   .map-land{fill:#efede3;stroke:#c4c0b0;stroke-width:1}
   .map-state{fill:none;stroke:#ddd9ca;stroke-width:.7}
   .map-grat{stroke:#e7e4da;stroke-width:1}
-  .route-line{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linejoin:round}
-  .route-line-east{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
-  .route-line-west{fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.55;stroke-linejoin:round}
+  .route-line{fill:none;stroke:var(--slate);stroke-width:1.7;stroke-linejoin:round}
+  .route-line-east{fill:none;stroke:var(--slate);stroke-width:2.6;stroke-linejoin:round}
+  .route-line-west{fill:none;stroke:var(--slate);stroke-width:1.2;opacity:.55;stroke-linejoin:round}
   .leg-label{paint-order:stroke;stroke:var(--card);stroke-width:3px;font-size:11px;fill:var(--muted)}
   .stop-city,.stop-sub,.stop-num{paint-order:stroke;stroke:var(--card);stroke-width:3px}
   .stop-dot{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
   .stop-dot.home{fill:var(--ink)}
-  .stop-num{font-size:10px;font-weight:700;fill:var(--accent)}
+  .stop-num{font-size:10px;font-weight:700;fill:var(--slate)}
   .stop-city{font-size:13px;font-weight:600;fill:var(--ink)}
   .stop-sub{font-size:11px;fill:var(--muted)}
   .route-legend{font-size:12px;color:var(--muted);margin-top:10px}
@@ -196,7 +196,7 @@
   .compare-card .psub{font-size:12px;color:var(--muted);margin:2px 0 10px}
   .cmp-row{display:grid;grid-template-columns:74px 1fr 52px;gap:8px;align-items:center;font-size:12px;color:var(--muted);padding:3px 0}
   .cmp-track{height:6px;background:#eee9db;border-radius:99px;overflow:hidden}
-  .cmp-track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .cmp-track i{display:block;height:100%;background:var(--slate);border-radius:99px}
   .cmp-row b{color:var(--ink);text-align:right}
   .players-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
   .players-tools input{font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:9px;padding:7px 10px;background:#fff}
@@ -205,7 +205,7 @@
   th{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
      font-weight:700;text-align:left;padding:10px 10px 8px 0;border-bottom:2px solid var(--ink);white-space:nowrap}
   th button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;letter-spacing:inherit;text-transform:inherit;font-weight:inherit}
-  th button:hover{color:var(--accent)}
+  th button:hover{color:var(--slate)}
   td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
   td.num,th.num{text-align:right}
   tr.picked td{background:#fdf6e9}
@@ -214,11 +214,11 @@
   .cell-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
   .cell-bar .track{width:64px;height:6px;background:#eee9db;border-radius:99px;overflow:hidden;flex:none}
   .cell-bar .track i{display:block;height:100%;background:var(--slate);border-radius:99px}
-  .cell-bar .track.hot i{background:var(--accent)}
+  .cell-bar .track.hot i{background:var(--slate)}
   .unknown{color:var(--faint)}
   .neg{color:var(--accent);font-weight:700}
   .pos{color:var(--teal);font-weight:700}
-  input[type=checkbox].pick{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+  input[type=checkbox].pick{width:17px;height:17px;accent-color:var(--slate);cursor:pointer}
   .injury-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;
     letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:var(--amber-soft);
     color:var(--amber);margin-left:8px;vertical-align:2px;white-space:nowrap}
@@ -253,7 +253,7 @@
   details.fold>summary::-webkit-details-marker{display:none}
   details.fold>summary .t{font-family:Georgia,serif;font-size:22px}
   details.fold>summary .hint{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;white-space:nowrap}
-  details.fold>summary::after{content:"+";font-size:20px;color:var(--accent);font-weight:700}
+  details.fold>summary::after{content:"+";font-size:20px;color:var(--slate);font-weight:700}
   details.fold[open]>summary::after{content:"–"}
   .fold-body{padding:0 20px 20px}
   table.games{table-layout:fixed}
@@ -285,6 +285,58 @@
   footer li{margin:4px 0}
   footer p{max-width:78ch}
 
+
+  /* Load timeline */
+  .tl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tl{min-width:760px}
+  .tl-row{display:grid;align-items:stretch;border-top:1px solid var(--rule)}
+  .tl-row:first-child{border-top:none}
+  .tl-lab{position:sticky;left:0;z-index:3;background:var(--card);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:8px 8px 8px 0;display:flex;align-items:center}
+  .tl-cell{position:relative;text-align:center;padding:4px 1px;min-width:0}
+  .tl-cell.home{background:#f1ecdd}
+  .tl-date{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .tl-opp{font:inherit;background:none;border:none;cursor:pointer;padding:2px 0;width:100%;color:var(--ink)}
+  .tl-opp .vs{display:block;font-size:10px;color:var(--muted);font-weight:700}
+  .tl-opp .code{display:block;font-size:12.5px;font-weight:800;letter-spacing:.02em}
+  .tl-opp:focus-visible{outline:2px solid var(--slate);outline-offset:1px}
+  .tl-neutral{font-size:9.5px;color:var(--slate);font-weight:800;display:block}
+  .tl-barwrap{height:66px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+  .tl-travelbar{width:62%;max-width:22px;background:var(--slate);border-radius:3px 3px 0 0;min-height:0}
+  .tl-barlab{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap;height:13px}
+  .tl-restwrap{height:58px;position:relative}
+  .tl-restwrap::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--faint)}
+  .tl-restbar{position:absolute;left:19%;width:62%;max-width:22px;margin:0 auto;right:19%}
+  .tl-restbar.up{bottom:50%;background:#2f5d8a;border-radius:3px 3px 0 0}
+  .tl-restbar.down{top:50%;background:var(--accent);border-radius:0 0 3px 3px}
+  .tl-restlab{position:absolute;left:0;right:0;font-size:10px;font-weight:800;white-space:nowrap}
+  .tl-restlab.up{bottom:calc(50% + 2px);color:#2f5d8a}
+  .tl-restlab.down{top:calc(50% + 2px);color:var(--accent)}
+  .tl-sleep{font-size:10.5px;white-space:nowrap}
+  .tl-sleep.late-chip{background:var(--accent-soft);color:var(--accent);font-weight:800;border-radius:99px;padding:1px 6px}
+  .lg-swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .lg-home{background:#f1ecdd;border:1px solid var(--rule)}
+  .lg-travel{background:var(--slate)}
+  .lg-up{background:#2f5d8a}.lg-down{background:var(--accent)}
+  .tl-detail{margin-top:10px;font-size:13.5px;color:var(--muted);min-height:20px}
+  .tl-detail b{color:var(--ink)}
+  .route-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start}
+  @media(max-width:820px){.route-grid{grid-template-columns:1fr}}
+  .stop-list{list-style:none;margin:0;padding:0;font-size:13px}
+  .stop-list li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 8px;border-top:1px solid var(--rule);border-radius:8px;cursor:default}
+  .stop-list li:first-child{border-top:none}
+  .stop-list li.hl,.stop-list li:focus{background:#eef1f5;outline:none}
+  .stop-list .n{font-weight:800;color:var(--slate)}
+  .stop-list .city{font-weight:750}
+  .stop-list .meta{display:block;color:var(--muted);font-size:12px}
+  .route-path{fill:none;stroke:var(--slate);stroke-width:1.7;stroke-linejoin:round}
+  .route-path.east{stroke-width:2.6}.route-path.west{stroke-width:1.2;opacity:.55}
+  .route-path.hl{stroke:var(--ink);stroke-width:3.4;opacity:1}
+  .dist-dot.me-lab{position:absolute;transform:translateX(-50%);font-size:10px;font-weight:800;color:var(--slate);white-space:nowrap}
+  .dist-median-lab{position:absolute;transform:translateX(-50%);font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .cell-num{display:inline-block;width:52px;text-align:right;font-weight:700}
+  tr.zero-games td{color:var(--muted)}
+  .cmp-median{color:var(--muted);font-size:11.5px}
+  .gt-sleep-city{display:block;font-size:11.5px;color:var(--muted);font-weight:400;text-align:right}
   @media print{
     @page{size:A4;margin:11mm 10mm}
     body{background:#fff;font-size:11px}
@@ -299,6 +351,8 @@
     h2{font-size:19px}
     .card,.game-tile,.pinch-card,.compare-card{box-shadow:none}
     .load-strip{grid-template-columns:repeat(4,1fr)}
+    .tl{min-width:0}.tl-scroll{overflow:visible}
+    .pinch-card,.dist,.compare-card,.game-tile{break-inside:avoid}
     .context-grid{grid-template-columns:1.25fr 1fr}
     details.fold{box-shadow:none;margin-top:22px;break-inside:auto}
     details.fold>summary{padding:10px 14px}
@@ -321,10 +375,6 @@
     <span class="doc">Road Trip Report</span>
     <span class="src">airball / airball_api</span>
   </div>
-
-  <h1 id="headline">Schedule, travel and rest</h1>
-  <p class="window-line" id="report-title"></p>
-  <p class="verdict" id="verdict" hidden></p>
 
   <div class="controls no-print">
     <label>Team <select id="team"></select></label>
@@ -352,6 +402,11 @@
     <button type="button" class="ghost" onclick="window.print()">Print / PDF</button>
   </div>
 
+  <h1 id="headline">Schedule, travel and rest</h1>
+  <p class="window-line" id="report-title"></p>
+  <p class="verdict" id="verdict" hidden></p>
+
+
   <div id="loader" hidden role="status" aria-live="polite">
     <div class="loader-line"><span id="loader-stage">Loading</span>
     <span class="loader-elapsed" id="loader-elapsed">0s</span></div>
@@ -373,10 +428,27 @@
 
     <section>
       <p class="sec-kicker">The stretch</p>
-      <div class="sec-head"><h2>Load, game by game</h2></div>
-      <p class="section-note">Each tile is a game. The bar is the travel into it; the paired bars compare rest days, us against the opponent. Sleep is the earliest realistic time after the game and any onward flight — an estimate, not a plan.</p>
-      <div class="load-strip" id="load-strip"></div>
-      <p class="legend" id="icon-legend"></p>
+      <div class="sec-head"><h2>Load timeline</h2></div>
+      <p class="section-note">One column per day, games or not. Travel bars show the leg into each game; rest is our days minus the opponent's, signed. Shaded columns are home stretches. Select a game for its full details.</p>
+      <div class="card"><p class="legend" id="tl-legend" style="margin:0 0 12px"></p><div class="tl-scroll"><div class="tl" id="timeline"></div></div>
+      <p class="tl-detail" id="tl-detail">Select a game above for date, opponent, travel, rest and earliest sleep.</p>
+      </div>
+    </section>
+
+    <section>
+      <p class="sec-kicker">Watch list</p>
+      <div class="sec-head"><h2>Pinch points</h2></div>
+      <div id="flags"></div>
+    </section>
+
+    <section>
+      <p class="sec-kicker">Geography</p>
+      <div class="sec-head"><h2>Route</h2></div>
+      <div class="card"><div class="route-grid"><div>
+        <svg id="route" viewBox="0 0 920 460" role="img" aria-label="Map of the route through game venues in order"></svg>
+        <p class="route-legend"><b>●</b> home stop &nbsp; <b>○</b> away stop &nbsp;·&nbsp; each city is labelled once with its stop numbers; dates, opponents, distances and time-zone change are in the list. Eastward legs are drawn heavier than westward. Outlines: Natural Earth 1:110m (public domain), simplified and embedded. A load picture, not a navigational map.</p></div>
+        <ol class="stop-list" id="stop-list" aria-label="Stops in order"></ol>
+      </div></div>
     </section>
 
     <section>
@@ -385,7 +457,7 @@
       <div class="context-grid">
         <div class="card">
           <h3>Against the league</h3>
-          <p class="sub" id="league-sub">Same window, all 30 teams. Each dot is a team; the line is the league median; the red dot is this team. Rank 1 is hardest.</p>
+          <p class="sub" id="league-sub">Same window, all 30 teams. Each dot is a team; the labelled line is the league median; the larger labelled dot is this team. Every scale runs easier on the left to harder on the right.</p>
           <div id="league-body"><p class="sub">Loading league context…</p></div>
         </div>
         <div class="card">
@@ -394,21 +466,6 @@
           <div id="adjacent-body"><p class="sub">Loading adjacent windows…</p></div>
         </div>
       </div>
-    </section>
-
-    <section>
-      <p class="sec-kicker">Geography</p>
-      <div class="sec-head"><h2>Route</h2></div>
-      <div class="card">
-        <svg id="route" viewBox="0 0 920 460" role="img" aria-label="Map of the route through game venues in order"></svg>
-        <p class="route-legend"><b>●</b> home stop &nbsp; <b>○</b> away stop &nbsp;·&nbsp; stops numbered in order; leg distances in km, with the time-zone shift where it changes. Eastward legs are drawn heavier than westward. A triangle marks a high-altitude stop (1,500 m+). Outlines: Natural Earth 1:110m (public domain), simplified and embedded. A load picture, not a navigational map.</p>
-      </div>
-    </section>
-
-    <section>
-      <p class="sec-kicker">Watch list</p>
-      <div class="sec-head"><h2>Pinch points</h2></div>
-      <div id="flags"></div>
     </section>
 
     <section id="players-section">
@@ -424,6 +481,14 @@
         <div id="players-body"><p class="sub">Loading players…</p></div>
       </div>
     </section>
+
+    <details class="fold" id="tiles-fold">
+      <summary><span class="t">Game details</span><span class="hint">Tiles</span></summary>
+      <div class="fold-body">
+      <p class="section-note">Each tile is a game. The bar is the travel into it; rest is one signed value, our days minus the opponent's. Sleep is the earliest realistic time after the game and any onward flight — an estimate, not a plan.</p>
+      <div class="load-strip" id="load-strip"></div>
+      </div>
+    </details>
 
     <details class="fold" id="games-fold">
       <summary><span class="t">Game-by-game detail</span><span class="hint">Table</span></summary>
@@ -452,8 +517,8 @@
     </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261222e"></script>
-<script src="sample-data.js?v=20261222e"></script>
+<script src="adapter.js?v=20261223a"></script>
+<script src="sample-data.js?v=20261223a"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -520,7 +585,7 @@ function verdictText(r, ranks) {
   if (ranks && ranks.total_travel_km) {
     var v = ranks.total_travel_km;
     var cls = v.rank <= 8 ? "hard" : v.rank >= 23 ? "easy" : "";
-    text += ' Travel ranks <span class="' + cls + '">' + v.rank +
+    text += ' Travel is <span class="' + cls + '">' + v.rank +
       " of " + v.of + "</span> hardest in the league (median " +
       num(v.median) + " km).";
   }
@@ -599,6 +664,7 @@ function render(r) {
   $("kpi-recovery").textContent = s.non_game_days;
   statState("kpi-recovery", "");
 
+  renderTimeline(r);
   renderLoadStrip(r);
   renderRoute(r);
   renderPinch(r);
@@ -631,33 +697,154 @@ function gameChips(g) {
     chips.push('<span class="chip soft">' + (g.tz_shift_hours > 0 ? "+" : "") +
       g.tz_shift_hours + "h " + (g.tz_shift_hours > 0 ? "east" : "west") + "</span>");
   if (g.is_high_altitude_venue)
-    chips.push('<span class="chip amber">Altitude' +
-      (g.venue_elevation_m != null ? " " + num(g.venue_elevation_m) + " m" : "") + "</span>");
+    chips.push('<span class="chip amber">' +
+      (g.venue_elevation_m != null ? num(g.venue_elevation_m) + " m" : "Altitude") + "</span>");
   if (g.is_neutral_site) chips.push('<span class="chip soft">Neutral site</span>');
   return chips.join("");
 }
 
-function renderLoadStrip(r) {
-  $("icon-legend").innerHTML =
-    "<span>" + icon("home", "Home") + "Home</span>" +
-    "<span>" + icon("away", "Away") + "Away</span>" +
-    "<span>Bar = travel into the game, scaled to the longest leg</span>" +
-    "<span>Rest bars: us (green) vs opponent (grey), capped at 4 days</span>";
+function sleepInfo(g, next) {
+  var s = RoadTripAdapter.sleepEstimate(g, next);
+  if (!s) return null;
+  var time = fmtLocalTime(s.iso, s.tz);
+  var hour = Number(time.slice(0, 2));
+  return { time: time, city: s.city, travels: s.travels,
+           late: hour >= 2 && hour < 6 };
+}
+function gameDetailText(r, gi) {
+  var g = r.games[gi], sl = sleepInfo(g, r.games[gi + 1] || null);
+  return "<b>" + esc(fmtDate(g.date, true)) + " " +
+    (g.location === "Home" ? "vs " : "@ ") + esc(g.opponent) + "</b>" +
+    (g.city ? " · " + esc(g.city) : "") +
+    (g.is_neutral_site ? " · neutral site" : "") +
+    " · travel in " + (g.travel_km == null ? "unknown" : num(g.travel_km) + " km") +
+    " · rest " + (g.rest_days == null ? "unknown" : g.rest_days + "d") +
+    " vs opponent " + (g.opponent_rest_days == null ? "unknown" : g.opponent_rest_days + "d") +
+    (g.rest_advantage_days == null ? "" :
+      " (" + (g.rest_advantage_days > 0 ? "+" : "") + g.rest_advantage_days + "d)") +
+    " · earliest sleep " + (sl ? sl.time + (sl.city ? " " + esc(sl.city) : "") +
+      (sl.late ? " (late)" : "") : "unknown") +
+    (g.is_back_to_back ? " · back-to-back" : "") +
+    (g.venue_elevation_m != null && g.venue_elevation_m >= 1500
+      ? " · " + num(g.venue_elevation_m) + " m" : "");
+}
+function renderTimeline(r) {
+  var homeGame = r.games.filter(function (g) { return g.location === "Home"; })[0];
+  $("tl-legend").innerHTML =
+    '<span><span class="lg-swatch lg-home"></span>In ' +
+      esc(homeGame ? (homeGame.city || "home city") : "home city") + "</span>" +
+    '<span><span class="lg-swatch lg-travel"></span>Travel into game</span>' +
+    '<span><span class="lg-swatch lg-up"></span>Rest edge (above line, +)</span>' +
+    '<span><span class="lg-swatch lg-down"></span>Rest deficit (below line, −)</span>';
+  var start = new Date(r.window.start_date + "T00:00:00Z");
+  var days = [];
+  for (var i = 0; i < r.window.days; i++) {
+    var d = new Date(start.getTime() + i * 86400000);
+    days.push(d.toISOString().slice(0, 10));
+  }
+  var byDate = {};
+  r.games.forEach(function (g, gi) { byDate[g.date] = gi; });
+  /* home stretches: shade from a home game until day before next away game */
+  var homeDay = {};
+  r.games.forEach(function (g, gi) {
+    if (g.location !== "Home") return;
+    var from = days.indexOf(g.date);
+    var nextAway = r.games.slice(gi + 1).filter(function (x) {
+      return x.location !== "Home"; })[0];
+    var to = nextAway ? days.indexOf(nextAway.date) - 1 : days.length - 1;
+    /* start shading at previous non-home boundary: include lead-in days since last away game */
+    var prevAway = r.games.slice(0, gi).filter(function (x) {
+      return x.location !== "Home"; }).pop();
+    var lead = prevAway ? days.indexOf(prevAway.date) + 1 : 0;
+    for (var k = Math.max(lead, Math.min(from, lead)); k <= to; k++)
+      if (k >= 0) homeDay[days[k]] = true;
+    homeDay[g.date] = true;
+  });
   var maxLeg = Math.max.apply(null, r.games.map(function (g) {
     return g.travel_km || 0; }).concat([1]));
-  function restBar(label, days, opp) {
-    if (days == null)
-      return '<div class="rest-pair"><span>' + label +
-        '</span><span class="unknown">unknown</span><span>—</span></div>';
-    var pct = Math.min(days, 4) / 4 * 100;
-    return '<div class="rest-pair"><span>' + label + '</span>' +
-      '<span class="rest-track' + (opp ? " opp" : "") +
-      (days === 0 ? " zero" : "") + '"><i style="width:' +
-      (days === 0 ? 100 : Math.max(pct, 6)) + '%"></i></span>' +
-      "<span>" + days + "d</span></div>";
+  var longest = r.games.map(function (g) { return g.travel_km || 0; })
+    .sort(function (a, b) { return b - a; }).slice(0, 3);
+  var labelThreshold = longest.length ? longest[longest.length - 1] : Infinity;
+  var maxRest = Math.max.apply(null, r.games.map(function (g) {
+    return Math.abs(g.rest_advantage_days || 0); }).concat([2]));
+  var cols = "92px repeat(" + days.length + ",minmax(26px,1fr))";
+  function row(label, cells) {
+    return '<div class="tl-row" style="grid-template-columns:' + cols + '">' +
+      '<div class="tl-lab">' + label + "</div>" + cells + "</div>";
   }
+  function cell(date, inner) {
+    return '<div class="tl-cell' + (homeDay[date] ? " home" : "") + '">' +
+      inner + "</div>";
+  }
+  var html = "";
+  html += row("", days.map(function (date, i) {
+    return cell(date, '<span class="tl-date">' +
+      (i === 0 || (i >= 4 && new Date(date + "T00:00:00Z").getUTCDay() === 0) ? fmtShort(date).replace(" ", "") : "") + "</span>");
+  }).join(""));
+  html += row("Opponent", days.map(function (date) {
+    var gi = byDate[date];
+    if (gi == null) return cell(date, "");
+    var g = r.games[gi];
+    return cell(date, '<button type="button" class="tl-opp" data-game="' + gi +
+      '" aria-label="' + esc(fmtDate(g.date) + " " +
+        (g.location === "Home" ? "vs " : "@ ") + (g.opponent || "")) + '">' +
+      '<span class="vs">' + (g.location === "Home" ? "vs" : "@") + "</span>" +
+      '<span class="code">' + esc(g.opponent_tricode || g.opponent) + "</span>" +
+      (g.is_neutral_site ? '<span class="tl-neutral">neutral</span>' : "") +
+      "</button>");
+  }).join(""));
+  html += row("Travel, km", days.map(function (date) {
+    var gi = byDate[date];
+    if (gi == null) return cell(date, "");
+    var g = r.games[gi], v = g.travel_km;
+    if (v == null) return cell(date, '<div class="tl-barwrap"><span class="unknown">—</span></div>');
+    if (!v) return cell(date, '<div class="tl-barwrap"><span class="tl-barlab">0</span></div>');
+    var lab = v >= labelThreshold && v > 0 ? num(v) : "";
+    return cell(date, '<div class="tl-barwrap"><span class="tl-barlab">' + lab +
+      '</span><span class="tl-travelbar" style="height:' +
+      Math.max(v / maxLeg * 48, 3) + 'px" title="' + num(v) + ' km"></span></div>');
+  }).join(""));
+  html += row("Rest vs opp", days.map(function (date) {
+    var gi = byDate[date];
+    if (gi == null) return cell(date, "");
+    var v = r.games[gi].rest_advantage_days;
+    if (v == null) return cell(date, '<div class="tl-restwrap"><span class="unknown">—</span></div>');
+    if (!v) return cell(date, '<div class="tl-restwrap"><span class="tl-restlab" style="top:calc(50% - 8px)">0</span></div>');
+    var h = Math.abs(v) / maxRest * 22;
+    var cls = v > 0 ? "up" : "down";
+    return cell(date, '<div class="tl-restwrap">' +
+      '<span class="tl-restlab ' + cls + '" style="' +
+      (v > 0 ? "bottom:calc(50% + " + (h + 1) + "px)" :
+               "top:calc(50% + " + (h + 1) + "px)") + '">' +
+      (v > 0 ? "+" : "") + v + "d</span>" +
+      '<span class="tl-restbar ' + cls + '" style="height:' + h + 'px"></span></div>');
+  }).join(""));
+  html += row("Asleep by", days.map(function (date) {
+    var gi = byDate[date];
+    if (gi == null) return cell(date, "");
+    var sl = sleepInfo(r.games[gi], r.games[gi + 1] || null);
+    if (!sl) return cell(date, '<span class="tl-sleep unknown">—</span>');
+    return cell(date, '<span class="tl-sleep' + (sl.late ? " late-chip" : "") +
+      '" title="Earliest sleep ' + sl.time + (sl.city ? " " + esc(sl.city) : "") +
+      (sl.late ? ", late" : "") + '">' + sl.time + "</span>");
+  }).join(""));
+  $("timeline").innerHTML = html;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#timeline .tl-opp"), function (b) {
+      function show() {
+        $("tl-detail").innerHTML = gameDetailText(r, Number(b.getAttribute("data-game")));
+      }
+      b.addEventListener("click", show);
+      b.addEventListener("focus", show);
+      b.addEventListener("mouseenter", show);
+    });
+}
+function renderLoadStrip(r) {
+  var maxLeg = Math.max.apply(null, r.games.map(function (g) {
+    return g.travel_km || 0; }).concat([1]));
   $("load-strip").innerHTML = r.games.map(function (g, gi) {
-    var sleep = sleepCell(g, r.games[gi + 1] || null);
+    var sl = sleepInfo(g, r.games[gi + 1] || null);
+    var adv = g.rest_advantage_days;
     return '<article class="game-tile' + (g.is_back_to_back ? " b2b" : "") + '">' +
       '<div class="gt-date">' + esc(fmtDate(g.date)) + "</div>" +
       '<div class="gt-opp">' +
@@ -666,30 +853,53 @@ function renderLoadStrip(r) {
         (g.location === "Home" ? "vs " : "@ ") + esc(g.opponent_tricode || g.opponent) +
       "</div>" +
       '<div class="gt-city">' + esc(g.city || "") + "</div>" +
-      '<div class="travel-bar' + ((g.travel_km || 0) >= 2500 ? " long" : "") +
-        '"><i style="width:' +
-        (g.travel_km == null ? 0 : Math.max(g.travel_km / maxLeg * 100, 2)) +
+      '<div class="travel-bar"><i style="width:' +
+        (g.travel_km ? Math.max(g.travel_km / maxLeg * 100, 2) : 0) +
         '%"></i></div>' +
       '<div class="gt-row"><span>Travel in</span><b>' +
         (g.travel_km == null ? "—" : num(g.travel_km) + " km") + "</b></div>" +
-      restBar("Us", g.rest_days, false) +
-      restBar("Opp", g.opponent_rest_days, true) +
-      '<div class="gt-row"><span>Earliest sleep</span><b>' + sleep + "</b></div>" +
+      '<div class="gt-row"><span>Rest</span><b class="' +
+        (adv != null && adv < 0 ? "neg" : adv != null && adv > 0 ? "pos" : "") + '">' +
+        (adv == null ? "—" : "Rest " + (adv > 0 ? "+" : "") + adv + "d") + "</b></div>" +
+      '<div class="gt-row"><span>Earliest sleep</span><b>' +
+        (sl ? '<span class="' + (sl.late ? "sleep-late" : "") + '">' + sl.time +
+          (sl.late ? " late" : "") + "</span>" +
+          (sl.city ? '<span class="gt-sleep-city">' + esc(sl.city) + "</span>" : "")
+         : "—") + "</b></div>" +
       (gameChips(g) ? '<div class="chips">' + gameChips(g) + "</div>" : "") +
       "</article>";
   }).join("");
 }
 
 function renderPinch(r) {
-  if (!r.pinch_points.length) {
-    $("flags").innerHTML = '<p class="none">Nothing flagged in this window — no back-to-backs, density spikes, big rest disadvantages, long eastward legs or altitude games.</p>';
+  var cards = [];
+  r.games.forEach(function (g, gi) {
+    var reasons = [];
+    if (g.rest_advantage_days != null && g.rest_advantage_days <= -2)
+      reasons.push("Rest " + g.rest_advantage_days + "d vs opponent");
+    var sl = sleepInfo(g, r.games[gi + 1] || null);
+    if (sl && sl.late)
+      reasons.push("Late sleep, earliest " + sl.time +
+        (sl.city ? " " + sl.city : ""));
+    if (g.is_back_to_back) reasons.push("Back-to-back");
+    if (g.location !== "Home" && g.venue_elevation_m != null &&
+        g.venue_elevation_m >= 1500)
+      reasons.push("Altitude " + num(g.venue_elevation_m) + " m" +
+        (g.city ? ", " + g.city : ""));
+    if (reasons.length) cards.push({ g: g, reasons: reasons });
+  });
+  if (!cards.length) {
+    $("flags").innerHTML = '<p class="none">No pinch points in this window</p>';
     return;
   }
-  $("flags").innerHTML = '<div class="pinch-grid">' + r.pinch_points.map(function (p) {
-    var label = PINCH_LABELS[p.type] || p.type.replace(/_/g, " ");
-    return '<article class="pinch-card"><div class="when">' + esc(fmtDate(p.date)) +
-      '</div><div class="what">' + esc(label) + '</div><div class="detail">' +
-      esc(p.detail) + "</div></article>";
+  $("flags").innerHTML = '<div class="pinch-grid">' + cards.map(function (c) {
+    return '<article class="pinch-card"><div class="when">' +
+      esc(fmtDate(c.g.date)) + " · " +
+      (c.g.location === "Home" ? "vs " : "@ ") +
+      esc(c.g.opponent_tricode || c.g.opponent) + "</div>" +
+      c.reasons.map(function (x) {
+        return '<div class="detail">' + esc(x) + "</div>"; }).join("") +
+      "</article>";
   }).join("") + "</div>";
 }
 
@@ -828,10 +1038,11 @@ function renderRoute(r) {
       last.dates.push(g.date);
       last.fixtures.push((g.location === "Home" ? "vs " : "@ ") +
         g.opponent_tricode);
+      last.games.push(g);
     } else {
       stops.push({city: city, latitude: c.latitude,
         longitude: c.longitude, home: g.location === "Home",
-        dates: [g.date],
+        dates: [g.date], games: [g],
         fixtures: [(g.location === "Home" ? "vs " : "@ ") +
           g.opponent_tricode],
         leg_km: g.travel_km, tz_shift: g.tz_shift_hours,
@@ -896,12 +1107,21 @@ function renderRoute(r) {
   }
   /* Legs drawn individually: eastward (positive TZ shift) heavier
    * than westward, so direction reads at a glance. */
+  var legSeen = {};
   for (var li = 1; li < stops.length; li++) {
     var a = stops[li - 1], b = stops[li];
-    gel("line", {"class": b.tz_shift > 0 ? "route-line-east"
-        : b.tz_shift < 0 ? "route-line-west" : "route-line",
-      x1: X(a.longitude), y1: Y(a.latitude),
-      x2: X(b.longitude), y2: Y(b.latitude)});
+    var key = [a.city, b.city].sort().join("|");
+    var rep = legSeen[key] || 0; legSeen[key] = rep + 1;
+    var x1 = X(a.longitude), y1 = Y(a.latitude),
+        x2 = X(b.longitude), y2 = Y(b.latitude);
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    var bend = rep ? (rep % 2 ? 1 : -1) * Math.ceil(rep / 2) * 14 : 0;
+    var cx = mx - dy / len * bend, cy = my + dx / len * bend;
+    var path = gel("path", {"class": "route-path" +
+        (b.tz_shift > 0 ? " east" : b.tz_shift < 0 ? " west" : ""),
+      d: "M" + x1 + "," + y1 + " Q" + cx + "," + cy + " " + x2 + "," + y2});
+    path.setAttribute("data-leg", li);
   }
   /* Labels: try right, left, above, below, diagonals; first slot
    * that stays in frame and clears earlier labels wins. Dense
@@ -910,7 +1130,7 @@ function renderRoute(r) {
   var placed = [];
   function labelBox(x, y, anchor, w) {
     var x0 = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
-    return {x0: x0, x1: x0 + w, y0: y - 28, y1: y + 4};
+    return {x0: x0, x1: x0 + w, y0: y - 14, y1: y + 6};
   }
   function collides(b) {
     if (b.x0 < 4 || b.x1 > W - 4 || b.y0 < 4 || b.y1 > H - 4) return true;
@@ -919,38 +1139,26 @@ function renderRoute(r) {
              b.y0 < p.y1 + 4 && b.y1 > p.y0 - 4;
     });
   }
+  var cityStops = {};
   stops.forEach(function (s, i) {
+    if (!cityStops[s.city]) cityStops[s.city] = { s: s, nums: [] };
+    cityStops[s.city].nums.push(i + 1);
+  });
+  Object.keys(cityStops).forEach(function (city) {
+    var entry = cityStops[city], s = entry.s;
     var x = X(s.longitude), y = Y(s.latitude);
-    if (i > 0 && s.leg_km) {
-      var prev = stops[i - 1];
-      gel("text", {"class": "leg-label", "text-anchor": "middle",
-        x: (x + X(prev.longitude)) / 2, y: (y + Y(prev.latitude)) / 2 - 8},
-        num(s.leg_km) + " km" + (s.tz_shift
-          ? " · " + (s.tz_shift > 0 ? "+" : "") + s.tz_shift + "h" : ""));
-    }
-    if (s.high_altitude) {
-      gel("path", {d: "M" + x + "," + (y - 11) + " L" + (x + 8) + "," +
-        (y + 6) + " L" + (x - 8) + "," + (y + 6) + " Z",
-        fill: "none", stroke: "var(--accent)", "stroke-width": 1.6});
-    }
     gel("circle", {cx: x, cy: y, r: 6,
       "class": "stop-dot" + (s.home ? " home" : "")});
-    var sub = s.dates.map(fmtShort).join(", ") + " · " +
-      s.fixtures.join(", ") +
-      (s.elevation_m != null && s.elevation_m >= 1000
-        ? " · " + num(s.elevation_m) + " m" : "");
-    var w = Math.max(s.city.length * 7.6 + 22, sub.length * 6.2);
+    var label = city + " " + entry.nums.join(", ");
+    var w = label.length * 7.4 + 10;
     var slots = [
-      {dx: 14, dy: 0, anchor: "start"}, {dx: -14, dy: 0, anchor: "end"},
-      {dx: 0, dy: -24, anchor: "middle"}, {dx: 0, dy: 40, anchor: "middle"},
-      {dx: 14, dy: -24, anchor: "start"}, {dx: -14, dy: -24, anchor: "end"},
-      {dx: 14, dy: 40, anchor: "start"}, {dx: -14, dy: 40, anchor: "end"},
-      {dx: 0, dy: -52, anchor: "middle"}, {dx: 0, dy: 68, anchor: "middle"},
-      {dx: 14, dy: -52, anchor: "start"}, {dx: -14, dy: 68, anchor: "end"}
+      {dx: 14, dy: 4, anchor: "start"}, {dx: -14, dy: 4, anchor: "end"},
+      {dx: 0, dy: -16, anchor: "middle"}, {dx: 0, dy: 24, anchor: "middle"},
+      {dx: 14, dy: -16, anchor: "start"}, {dx: -14, dy: -16, anchor: "end"},
+      {dx: 14, dy: 24, anchor: "start"}, {dx: -14, dy: 24, anchor: "end"},
+      {dx: 0, dy: -34, anchor: "middle"}, {dx: 0, dy: 42, anchor: "middle"},
+      {dx: 20, dy: -34, anchor: "start"}, {dx: -20, dy: 42, anchor: "end"}
     ];
-    /* First clear slot wins; if none is clear (dense cluster,
-     * return to a city already labelled), take the slot with the
-     * least overlap rather than stacking on the first label. */
     var slot = slots[0], bestOverlap = Infinity, bestBox = null;
     for (var j = 0; j < slots.length; j++) {
       var b = labelBox(x + slots[j].dx, y + slots[j].dy, slots[j].anchor, w);
@@ -965,15 +1173,43 @@ function renderRoute(r) {
       }
     }
     placed.push(bestBox);
-    var lx = x + slot.dx, ly = y + slot.dy;
-    gel("text", {"class": "stop-num", "text-anchor": slot.anchor,
-      x: lx, y: ly - 16}, String(i + 1) + "  " );
     gel("text", {"class": "stop-city", "text-anchor": slot.anchor,
-      x: lx + (slot.anchor === "end" ? -16 : slot.anchor === "middle" ? 8 : 16),
-      y: ly - 16}, s.city);
-    gel("text", {"class": "stop-sub", "text-anchor": slot.anchor,
-      x: lx, y: ly - 1}, sub);
+      x: x + slot.dx, y: y + slot.dy}, label);
   });
+  /* Ordered stop list beside the map; opening leg distance is
+   * listed even though its origin is not in the data. */
+  var list = $("stop-list");
+  if (list) {
+    list.innerHTML = stops.map(function (s, i) {
+      var meta = s.dates.map(fmtShort).join(", ") + " · " +
+        s.fixtures.join(", ") +
+        " · distance in " + (s.leg_km == null ? "unknown" : num(s.leg_km) + " km") +
+        (i === 0 && s.leg_km != null ? " (opening leg, origin not in data)" : "") +
+        " · TZ " + (s.tz_shift == null ? "unknown" :
+          (s.tz_shift > 0 ? "+" : "") + s.tz_shift + "h");
+      return '<li tabindex="0" data-stop="' + i + '"><span class="n">' +
+        (i + 1) + '</span><span><span class="city">' + esc(s.city) +
+        '</span><span class="meta">' + esc(meta) + "</span></span></li>";
+    }).join("");
+    function highlight(i, on) {
+      var path = svg.querySelector('[data-leg="' + i + '"]');
+      if (path) path.classList.toggle("hl", on);
+      var row = list.querySelector('[data-stop="' + i + '"]');
+      if (row) row.classList.toggle("hl", on);
+    }
+    Array.prototype.forEach.call(list.querySelectorAll("li"), function (row) {
+      var i = Number(row.getAttribute("data-stop"));
+      row.addEventListener("mouseenter", function () { highlight(i, true); });
+      row.addEventListener("mouseleave", function () { highlight(i, false); });
+      row.addEventListener("focus", function () { highlight(i, true); });
+      row.addEventListener("blur", function () { highlight(i, false); });
+    });
+    Array.prototype.forEach.call(svg.querySelectorAll("[data-leg]"), function (path) {
+      var i = Number(path.getAttribute("data-leg"));
+      path.addEventListener("mouseenter", function () { highlight(i, true); });
+      path.addEventListener("mouseleave", function () { highlight(i, false); });
+    });
+  }
 }
 
 function fmtLocalTime(iso, tz) {
@@ -1158,24 +1394,57 @@ function loadLeague(r) {
           def[0] + '</span><span class="rank-badge">not ranked</span></div>' +
           '<div class="dist-detail">Value unknown for this team in this window.</div></div>';
       var span = (v.max - v.min) || 1;
-      function pos(x) { return ((x - v.min) / span * 100).toFixed(1) + "%"; }
-      var badgeCls = v.rank <= 8 ? " hard" : v.rank >= v.of - 7 ? " easy" : "";
+      var reverse = def[1] === "min_rest_days";
+      function pos(x) {
+        var f = (x - v.min) / span;
+        return ((reverse ? 1 - f : f) * 100).toFixed(1) + "%";
+      }
+      function ordinal(n) {
+        var s = ["th","st","nd","rd"], v100 = n % 100;
+        return n + (s[(v100 - 20) % 10] || s[v100] || s[0]);
+      }
+      var tied = v.values.filter(function (x) { return x.value === v.value; }).length > 1;
+      var easiestRank = v.of; /* rank v.of = easiest when no ties at bottom */
+      var wording;
+      if (v.rank === 1) wording = tied ? "Tied hardest in league" : "Hardest in league";
+      else if (v.values.every(function (x) {
+          return reverse ? x.value <= v.value : x.value >= v.value; }) &&
+          v.values.some(function (x) { return x.value === v.value && x.team !== r.team.tricode; }))
+        wording = "Tied easiest";
+      else if (v.values.every(function (x) {
+          return reverse ? x.value <= v.value : x.value >= v.value; }))
+        wording = "Easiest in league";
+      else wording = ordinal(v.rank) + " hardest of " + v.of;
+      var badgeCls = v.rank <= 8 ? " hard" : wording.indexOf("easiest") >= 0 || v.rank >= v.of - 7 ? " easy" : "";
+      var stacks = {};
+      var maxStack = 1;
+      var dots = v.values.map(function (x) {
+        var k = String(x.value);
+        stacks[k] = (stacks[k] || 0) + 1;
+        maxStack = Math.max(maxStack, stacks[k]);
+        return { x: x, stack: stacks[k] - 1 };
+      });
+      var trackH = 34 + (maxStack - 1) * 10;
       return '<div class="dist"><div class="dist-head">' +
         '<span class="name">' + def[0] + "</span>" +
-        '<span class="rank-badge' + badgeCls + '">' + v.rank + " of " + v.of +
-        " hardest</span></div>" +
-        '<div class="dist-track">' +
-          v.values.map(function (x) {
-            return '<span class="dist-dot' +
-              (x.team === r.team.tricode ? " me" : "") +
-              '" style="left:' + pos(x.value) + '" title="' +
-              esc(x.team) + ": " + esc(def[2](x.value)) + '"></span>';
+        '<span class="rank-badge' + badgeCls + '">' + wording + "</span></div>" +
+        '<div class="dist-track" style="height:' + trackH + 'px">' +
+          dots.map(function (d) {
+            var x = d.x, me = x.team === r.team.tricode;
+            return '<span class="dist-dot' + (me ? " me" : "") +
+              '" style="left:' + pos(x.value) + ';top:' + (16 + d.stack * 10) +
+              'px" title="' + esc(x.team) + ": " + esc(def[2](x.value)) + '"></span>' +
+              (me ? '<span class="dist-dot me-lab" style="left:' + pos(x.value) +
+                ';top:0">' + esc(x.team) + "</span>" : "");
           }).join("") +
           '<span class="dist-median" style="left:' + pos(v.median) +
-            '" title="League median"></span>' +
+            ';height:' + (trackH - 8) + 'px" title="League median"></span>' +
+          '<span class="dist-median-lab" style="left:' + pos(v.median) +
+            ';top:' + (trackH - 4) + 'px">median</span>' +
         "</div>" +
-        '<div class="dist-scale"><span>' + esc(def[2](v.min)) +
-          "</span><span>" + esc(def[2](v.max)) + "</span></div>" +
+        '<div class="dist-scale"><span>easier · ' +
+          esc(def[2](reverse ? v.max : v.min)) + "</span><span>" +
+          esc(def[2](reverse ? v.min : v.max)) + " · harder</span></div>" +
         '<div class="dist-detail"><b>' + esc(r.team.tricode) + " " +
           esc(def[2](v.value)) + "</b> · median " + esc(def[2](v.median)) +
           " · hardest " + esc(v.hardest_team) + "</div></div>";
@@ -1279,7 +1548,9 @@ function sortedPlayers() {
     if (typeof av === "string") return dir * av.localeCompare(bv);
     return dir * (av - bv);
   });
-  return rows;
+  var played = rows.filter(function (p) { return p.games_played > 0; });
+  var zero = rows.filter(function (p) { return !p.games_played; });
+  return played.concat(zero);
 }
 
 function renderCompare() {
@@ -1298,6 +1569,13 @@ function renderCompare() {
     ["B2B played", "back_to_backs_played", function (v) { return String(v); }],
     ["Travel km", "player_travel_km", function (v) { return num(v); }]
   ];
+  function medianOf(key) {
+    var vals = all.filter(function (x) { return x.games_played > 0 && x[key] != null; })
+      .map(function (x) { return x[key]; }).sort(function (a, b) { return a - b; });
+    if (!vals.length) return null;
+    return vals.length % 2 ? vals[(vals.length - 1) / 2]
+      : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2;
+  }
   box.innerHTML = '<div class="compare-grid">' + picked.map(function (p) {
     return '<article class="compare-card"><div class="pname">' + esc(p.player) +
       '</div><div class="psub">' +
@@ -1306,13 +1584,18 @@ function renderCompare() {
       (p.min_player_rest_days != null
         ? " · min rest " + p.min_player_rest_days + "d" : "") + "</div>" +
       metrics.map(function (m) {
+        var med = picked.length === 1 ? medianOf(m[1]) : null;
         var max = Math.max.apply(null, picked.map(function (x) {
-          return x[m[1]] || 0; }).concat([1]));
+          return x[m[1]] || 0; }).concat([med || 0, 1]));
         var v = p[m[1]];
         return '<div class="cmp-row"><span>' + m[0] + "</span>" +
-          '<span class="cmp-track"><i style="width:' +
-          (v == null ? 0 : Math.max(v / max * 100, 2)) + '%"></i></span>' +
-          "<b>" + (v == null ? "—" : esc(m[2](v))) + "</b></div>";
+          '<span class="cmp-track">' + (v ? '<i style="width:' +
+            (v / max * 100) + '%"></i>' : "") + "</span>" +
+          "<b>" + (v == null ? "—" : v === 0 ? "0" : esc(m[2](v))) + "</b></div>" +
+          (med != null ? '<div class="cmp-row cmp-median"><span>Team median</span>' +
+            '<span class="cmp-track">' + (med ? '<i style="width:' +
+              (med / max * 100) + '%;background:var(--faint)"></i>' : "") + "</span>" +
+            "<b>" + (med === 0 ? "0" : esc(m[2](med))) + "</b></div>" : "");
       }).join("") + "</article>";
   }).join("") + "</div>";
 }
@@ -1358,10 +1641,11 @@ function renderPlayers() {
     rows.map(function (p) {
       var picked = playersState.picked.indexOf(p.player_id) >= 0;
       function bar(v, max, hot, fmt) {
-        if (v == null) return '<span class="unknown">—</span>';
+        if (v == null) return '<span class="cell-bar"><span class="track"></span><span class="cell-num unknown">—</span></span>';
         return '<span class="cell-bar"><span class="track' +
-          (hot ? " hot" : "") + '"><i style="width:' +
-          Math.max(v / max * 100, 2) + '%"></i></span>' + fmt(v) + "</span>";
+          (hot ? " hot" : "") + '">' + (v ? '<i style="width:' +
+          (v / max * 100) + '%"></i>' : "") + '</span><span class="cell-num">' +
+          (v === 0 ? "0" : fmt(v)) + "</span></span>";
       }
       var inj = p.injuries || [];
       var hasIL = inj.some(function (x) { return x.type === "placed_on_il"; });
@@ -1392,7 +1676,7 @@ function renderPlayers() {
           "Return dates are not reported in this source unless the note says so.</p>" +
           "</td></tr>"
         : "";
-      return '<tr' + (picked ? ' class="picked"' : "") + ">" +
+      return '<tr class="' + (picked ? "picked " : "") + (!p.games_played ? "zero-games" : "") + '">' +
         '<td><input type="checkbox" class="pick" data-player="' +
           esc(p.player_id) + '"' + (picked ? " checked" : "") +
           ' aria-label="Compare ' + esc(p.player) + '"></td>' +
