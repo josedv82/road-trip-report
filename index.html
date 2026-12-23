@@ -464,6 +464,46 @@
     a{color:inherit;text-decoration:none}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
+
+  /* Polish pass 2026-12-23: hierarchy, density, no duplication */
+  .wrap{padding-top:28px}
+  h1{margin-top:26px}
+  .verdict{font-size:16.5px;max-width:68ch}
+  section{margin-top:46px}
+  .sec-kicker{margin-bottom:2px}
+  h2{font-size:26px}
+  .section-note{font-size:13px;line-height:1.5;margin-top:6px;max-width:70ch}
+  .card{padding:22px;margin-top:14px}
+  .summary{margin-top:24px;gap:10px}
+  .stat{min-height:108px;padding:15px 15px 12px}
+  .stat .d{font-size:11.5px}
+  .controls{margin-top:14px;padding:12px 14px}
+  .tl-scroll{padding:6px 12px 12px}
+  .tl-barwrap{height:58px}.tl-restwrap{height:52px}
+  .tl-detail{font-size:14px;min-height:0;padding:11px 14px}
+  .legend{gap:8px 16px;font-size:11.5px}
+  .pinch-card{padding:13px 15px}
+  .pinch-card .what{font-size:15px}
+  .pinch-card .detail{font-size:12.5px}
+  .dist{padding:10px 0}
+  .dist-detail{font-size:12px}
+  .stop-list li{padding:7px 8px}
+  .route-legend{font-size:11.5px;line-height:1.5}
+  table.players td{padding:9px 10px 9px 0}
+  .pname-cell{line-height:1.35}
+  .pname-cell small{margin-top:1px}
+  .avail-badge{margin-left:7px;font-size:10px;padding:2px 7px}
+  .injury-toggle{margin-left:7px;font-size:10.5px}
+  tr.injury-detail td{background:#f8f3e7;padding:10px 16px 12px}
+  .injury-list li{grid-template-columns:118px 1fr;padding:6px 0;font-size:13px}
+  .istatus{font-weight:800;color:var(--accent)}
+  .i-ongoing{color:var(--muted);font-size:12px}
+  .injury-source{margin-top:10px;font-size:11.5px}
+  .compare-card{padding:14px 15px}
+  .game-tile{gap:6px;padding:12px}
+  details.fold{margin-top:34px}
+  details.fold>summary{padding:16px 20px}
+  @media(max-width:640px){.card{padding:15px}section{margin-top:34px}h2{font-size:23px}}
 </style>
 </head>
 <body>
@@ -569,7 +609,7 @@
     <section id="players-section">
       <p class="sec-kicker">Individual load</p>
       <div class="sec-head"><h2>Players</h2></div>
-      <p class="section-note" id="players-note">Every player who has appeared for this team this season, over this window. Tick up to four to compare them side by side. Player travel is inferred from venues where he played — sitting a game does not mean he stayed home, so it understates travel for anyone who sat mid-trip. Appearances, minutes and rest are the safe comparison. Availability is factual only: currently listed status/reason as reported, or a return/activation date in the last 14 days of the window. Minutes vs baseline compares minutes per game in this window with the player own previous 28 days, or previous season when the window starts a season (needs 2+ games here; otherwise unknown, shown as a dash). A spike is +20% or more. No injury probability or risk score is shown.</p>
+      <p class="section-note" id="players-note">Everyone who has appeared this season, over this window. Tick up to four to compare. Travel is inferred from venues where he played, so sitting a game understates it. Availability and minutes vs own baseline are factual context, not a risk score.</p>
       <div id="compare"></div>
       <div class="players-tools no-print">
         <input type="search" id="player-filter" placeholder="Filter players…" aria-label="Filter players">
@@ -615,8 +655,8 @@
     </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261223d"></script>
-<script src="sample-data.js?v=20261223d"></script>
+<script src="adapter.js?v=20261223e"></script>
+<script src="sample-data.js?v=20261223e"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -1734,12 +1774,11 @@ function availabilityOf(p, windowEnd) {
     var age = (end - new Date(latest.date + "T00:00:00Z")) / 86400000;
     if (age >= 0 && age <= 14)
       return { kind: "returned",
-        text: "Returned " + fmtShort(latest.date) + " (last 14 days)" };
+        text: "Returned " + fmtShort(latest.date) };
     return null;
   }
   return { kind: "listed",
-    text: "Listed" + (latest.status ? ": " + latest.status : "") +
-      (latest.description ? " — " + latest.description : "") };
+    text: "Listed" + (latest.status ? " · " + latest.status : "") };
 }
 function renderPlayers() {
   var d = playersState.data;
@@ -1762,11 +1801,9 @@ function renderPlayers() {
   var rows = sortedPlayers();
   var future = d.players.every(function (p) { return !p.games_played; });
   var injMeta = d.injuries_meta;
-  var injNote = injMeta
-    ? (injMeta.coverage && injMeta.coverage.available === false
-        ? " · injury data unavailable for this window"
-        : " · injury transactions via " + (injMeta.source || "prosportstransactions.com"))
-    : "";
+  var injNote = injMeta && injMeta.coverage &&
+      injMeta.coverage.available === false
+    ? " · injury data unavailable for this window" : "";
   $("players-hint").textContent =
     d.players.length + " players · logs through " +
     (d.logs_through ? fmtDate(d.logs_through, true) : "unknown") +
@@ -1811,9 +1848,7 @@ function renderPlayers() {
         ? '<span class="avail-badge ' + avail.kind + '">' + esc(avail.text) + "</span>"
         : '<span class="avail-badge">No listing reported</span>') +
         (inj.length
-        ? '<span class="injury-badge' + (hasIL ? " il" : "") + '">✚ ' +
-          "Injured" + "</span>" +
-          '<button type="button" class="injury-toggle" data-injury="' +
+        ? '<button type="button" class="injury-toggle" data-injury="' +
           esc(p.player_id) + '" aria-expanded="false">Details</button>'
         : "");
       var detailRow = inj.length
@@ -1822,20 +1857,13 @@ function renderPlayers() {
           inj.map(function (x) {
             return "<li><span class=\"idate\">" +
               esc(x.date ? fmtDate(x.date, true) : "Date not reported") +
-              '</span><span class="idesc"><b>' +
-              esc(x.description || "Injury transaction reported; no description given") +
-              "</b>" +
-              (x.status ? " · status: " + esc(x.status) : "") +
+              '</span><span class="idesc">' +
+              (x.status ? '<span class="istatus">' + esc(x.status) + "</span> " : "") +
+              esc(x.description || "No description reported") +
               (x.ongoing_at_window_start
-                ? " · already out when this window started" : "") +
+                ? ' <span class="i-ongoing">already out at window start</span>' : "") +
               "</span></li>";
-          }).join("") + "</ul>" +
-          '<p class="injury-source">Injury transactions reported by ' +
-          esc((d.injuries_meta && d.injuries_meta.source) ||
-              "prosportstransactions.com") +
-          ". Dates are transaction dates, not onset dates. " +
-          "Return dates are not reported in this source unless the note says so.</p>" +
-          "</td></tr>"
+          }).join("") + "</ul></td></tr>"
         : "";
       return '<tr class="' + (picked ? "picked " : "") + (!p.games_played ? "zero-games" : "") + '">' +
         '<td><input type="checkbox" class="pick" data-player="' +
@@ -1868,10 +1896,10 @@ function renderPlayers() {
         "</tr>" + detailRow;
     }).join("") + "</tbody></table>" +
     (rows.length ? "" : '<p class="sub">No players match that filter.</p>') +
-    (d.injuries_meta && d.injuries_meta.coverage &&
-     d.injuries_meta.coverage.note
-      ? '<p class="injury-source">Injury coverage: ' +
-        esc(d.injuries_meta.coverage.note) + "</p>" : "");
+    '<p class="injury-source">Availability: official injury reports' +
+    (d.injuries_meta && d.injuries_meta.source
+      ? " via " + esc(d.injuries_meta.source) : "") +
+    ". Dates are report dates, not onset dates.</p>";
   Array.prototype.forEach.call(
     document.querySelectorAll("#players-body [data-sort]"), function (b) {
       b.addEventListener("click", function () {
