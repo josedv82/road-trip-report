@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Road Trip Report</title>
 <!-- Icons: Lucide (house, plane, moon), ISC licence,
      Copyright (c) Lucide Icons and Contributors. Path data embedded
      inline below; no external requests. https://lucide.dev -->
 <meta name="description" content="Schedule, travel, rest and player load for one NBA team over a chosen window, set against the league.">
 <style>
-  :root{
+  :root{color-scheme:light only;
     --paper:#f6f3ec; --card:#fffdf7; --ink:#191914; --muted:#6d6a5f;
     --faint:#a9a598; --rule:#e0dbcd; --accent:#a63d1f; --accent-soft:#f3e2d9;
     --teal:#1f6f5b; --teal-soft:#dcebe4; --amber:#9a6a12; --amber-soft:#f4e8cd;
@@ -174,7 +175,7 @@
   .stop-dot{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
   .stop-dot.home{fill:var(--ink)}
   .stop-num{font-size:10px;font-weight:700;fill:var(--slate)}
-  .stop-city{font-size:13px;font-weight:600;fill:var(--ink)}
+  .stop-city{font-size:15px;font-weight:650;fill:var(--ink)}
   .stop-sub{font-size:11px;fill:var(--muted)}
   .route-legend{font-size:12px;color:var(--muted);margin-top:10px}
   .route-legend b{color:var(--ink);font-weight:600}
@@ -337,6 +338,55 @@
   tr.zero-games td{color:var(--muted)}
   .cmp-median{color:var(--muted);font-size:11.5px}
   .gt-sleep-city{display:block;font-size:11.5px;color:var(--muted);font-weight:400;text-align:right}
+
+  /* Visual defect fixes 2026-12-23: cream everywhere, contained layout */
+  html,body{background:var(--paper)!important;color:var(--ink)}
+  body{overflow-x:clip}
+  .wrap{width:min(1060px,100%);margin-inline:auto}
+  img,svg,table{max-width:100%}
+  .masthead{flex-wrap:nowrap}
+  .masthead .src{white-space:nowrap}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+  .controls .spacer{display:none}
+  .controls select,.controls input,.controls button{width:100%;min-width:0}
+  .summary{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+  .stat{min-height:118px}
+  .stat .n{font-size:clamp(24px,3vw,31px);overflow-wrap:anywhere;white-space:normal}
+  .tl-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-gutter:stable;border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:4px 10px 10px}
+  .tl-scroll:focus-within{outline:2px solid #d7dee8}
+  .tl{min-width:700px}
+  .tl-lab{min-width:92px;padding-right:10px;box-shadow:8px 0 8px -8px rgba(25,25,20,.25)}
+  .tl-cell{overflow:hidden}
+  .tl-sleep{font-size:10px}
+  .pinch-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-items:stretch}
+  .pinch-card{min-height:0}
+  .context-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .dist{padding:8px 0}
+  .dist-track{height:34px;margin:4px 34px 0}
+  .dist-scale{margin:0 2px}
+  .dist-dot.me-lab{top:20px}
+  .dist-median-lab{top:-2px}
+  .route-grid{grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr)}
+  .stop-city{font-size:15px}.stop-num{font-size:11px}
+  .stop-list li{padding:6px 8px}
+  .players-tools{display:grid;grid-template-columns:minmax(200px,340px) 1fr;align-items:center}
+  .players-tools input{width:100%}
+  #players-body{overflow-x:auto}
+  table.players{min-width:640px}
+  .load-strip{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:stretch}
+  .game-tile{min-height:100%}
+  .gt-city{min-height:18px}
+  .chips{margin-top:auto}
+  @media(max-width:860px){.context-grid,.route-grid{grid-template-columns:1fr}}
+  @media(max-width:640px){
+    .masthead .src{display:none}
+    .controls{grid-template-columns:1fr 1fr}
+    .summary{grid-template-columns:1fr 1fr}
+    .players-tools{grid-template-columns:1fr}
+    table.players{min-width:560px}
+    .card{padding:14px}
+  }
+  @media(max-width:420px){.summary{grid-template-columns:1fr 1fr}.stat{min-height:104px;padding:12px}}
   @media print{
     @page{size:A4;margin:11mm 10mm}
     body{background:#fff;font-size:11px}
@@ -518,8 +568,8 @@
     </details>
   </footer>
 </div>
-<script src="adapter.js?v=20261223b"></script>
-<script src="sample-data.js?v=20261223b"></script>
+<script src="adapter.js?v=20261223c"></script>
+<script src="sample-data.js?v=20261223c"></script>
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
@@ -861,7 +911,7 @@ function renderLoadStrip(r) {
         (g.travel_km == null ? "—" : num(g.travel_km) + " km") + "</b></div>" +
       '<div class="gt-row"><span>Rest</span><b class="' +
         (adv != null && adv < 0 ? "neg" : adv != null && adv > 0 ? "pos" : "") + '">' +
-        (adv == null ? "—" : "Rest " + (adv > 0 ? "+" : "") + adv + "d") + "</b></div>" +
+        (adv == null ? "—" : (adv > 0 ? "+" : "") + adv + "d") + "</b></div>" +
       '<div class="gt-row"><span>Earliest sleep</span><b>' +
         (sl ? '<span class="' + (sl.late ? "sleep-late" : "") + '">' + sl.time +
           (sl.late ? " late" : "") + "</span>" +
