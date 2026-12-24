@@ -59,9 +59,9 @@
   .controls .spacer{flex:1}
 
   .notice{margin:20px 0 0;padding:13px 16px;border:1px solid var(--rule);
-    border-left:3px solid var(--accent);border-radius:10px;background:var(--card);font-size:14px}
+    border-radius:10px;background:var(--card);font-size:14px}
   .notice ul{margin:6px 0 0;padding-left:18px}
-  .notice.error{border-left-color:var(--ink);white-space:pre-wrap}
+  .notice.error{white-space:pre-wrap}
 
   #loader{margin:20px 0 0;padding:14px 18px;background:var(--card);
     border:1px solid var(--rule);border-radius:var(--radius)}
@@ -75,9 +75,6 @@
   .summary{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 0}
   .stat{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);
     padding:16px 16px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-  .stat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--rule)}
-  .stat.warn::before{background:var(--accent)}
-  .stat.good::before{background:var(--teal)}
   .stat .n{font-family:Georgia,"Times New Roman",serif;font-size:31px;line-height:1.05;white-space:nowrap}
   .stat .n small{font-size:14px;color:var(--muted)}
   .stat .l{margin-top:6px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -182,7 +179,7 @@
 
   /* Pinch points */
   .pinch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:16px}
-  .pinch-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  .pinch-card{background:var(--card);border:1px solid var(--rule);
     border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
   .pinch-card .when{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .pinch-card .what{font-weight:750;font-size:15.5px;margin:3px 0 2px}
@@ -397,14 +394,12 @@
   .summary{grid-template-columns:repeat(6,1fr)}
   @media(max-width:900px){.summary{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:520px){.summary{grid-template-columns:repeat(2,1fr)}}
-  .stat::before{inset:0 0 auto 0;width:auto;height:3px;background:var(--slate)}
-  .stat.warn::before{background:var(--accent)}.stat.good::before{background:var(--teal)}
   .stat .l{min-height:28px;display:flex;align-items:flex-start}
   .tl-cell{overflow:visible}
   .tl-date,.tl-opp .code,.tl-neutral,.tl-sleep,.tl-barlab,.tl-restlab{position:relative;z-index:2;overflow:visible;text-overflow:clip}
   .tl-neutral{font-size:8.5px;letter-spacing:.02em}
   .tl-sleep{font-size:10px;padding:1px 3px}
-  .tl-detail{margin-top:12px;padding:12px 14px;background:#f3efe3;border:1px solid var(--rule);border-left:3px solid var(--slate);border-radius:10px;font-size:15px;color:var(--ink);min-height:48px}
+  .tl-detail{margin-top:12px;padding:12px 14px;background:#f3efe3;border:1px solid var(--rule);border-radius:10px;font-size:15px;color:var(--ink);min-height:48px}
   .pinch-grid{grid-template-columns:repeat(3,1fr)}
   @media(max-width:860px){.pinch-grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.pinch-grid{grid-template-columns:1fr}}
