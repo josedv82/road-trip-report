@@ -1,4 +1,13 @@
-# Road Trip Report
+# Road Trip Report — retired, now part of NBA Schedule Density
+
+> This is no longer a separate app. It lives in
+> [NBA Schedule Density](https://josedv82.github.io/NBA-Game-Density-App/web/?view=team&scope=stretch)
+> as Team, Next stretch, and https://josedv82.github.io/road-trip-report/
+> forwards there, keeping team and date links working. This repo is
+> kept for that forwarding address and for its history; the code below
+> is the old standalone page and is not maintained.
+>
+> Jose Fernandez on X: [@the_hidden_game](https://x.com/the_hidden_game).
 
 A very basic website to demo how the airball_api works. 
 
